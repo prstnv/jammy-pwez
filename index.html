@@ -3,16 +3,33 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>My Ordinary Game Jam Game</title>
+<title>Two Steps Forward</title>
 <link rel="stylesheet" href="style.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+    "@dimforge/rapier3d-compat": "https://esm.sh/@dimforge/rapier3d-compat@0.14.0"
+  }
+}
+</script>
 </head>
 <body>
 <div id="hud">
   <div id="username">loading…</div>
-  <div id="peers">1 online</div>
-  <div id="hint">WASD / arrows to move — walk into a portal to travel</div>
+  <div id="hint">Click canvas to capture mouse · WASD move · Space jump · Mouse look · Scroll zoom · R restart · Esc release</div>
 </div>
-<canvas id="game" width="960" height="540"></canvas>
+<div id="debug">booting…</div>
+<canvas id="game"></canvas>
+<div id="tunnel" class="hidden"></div>
+<div id="picker" class="hidden">
+  <div id="picker-content">
+    <h2>Pick the lesser evil</h2>
+    <div id="picker-cards"></div>
+    <div id="picker-hint">Every gate demands a choice. Effects fade after a while. Press R to restart the run.</div>
+  </div>
+</div>
 <script src="portal.js"></script>
 <script type="module" src="game.js"></script>
 </body>

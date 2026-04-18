@@ -18,34 +18,20 @@ html, body {
   overflow: hidden;
 }
 
-body {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background:
-    radial-gradient(ellipse at top, rgba(198,75,255,0.18), transparent 55%),
-    radial-gradient(ellipse at bottom, rgba(255,79,216,0.12), transparent 55%),
-    var(--bg);
-}
-
 #game {
-  max-width: 95vw;
-  max-height: 85vh;
-  background: #120826;
-  border: 2px solid var(--accent);
-  border-radius: 10px;
-  box-shadow: 0 0 80px rgba(198, 75, 255, 0.55);
-  image-rendering: pixelated;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  cursor: crosshair;
 }
 
 #hud {
   position: fixed;
   top: 1rem;
   left: 1rem;
-  font-size: 0.95rem;
-  text-shadow: 0 0 10px var(--accent);
   z-index: 10;
   pointer-events: none;
+  text-shadow: 0 0 10px var(--accent);
 }
 
 #username {
@@ -54,16 +40,106 @@ body {
   font-size: 1.1rem;
 }
 
-#peers {
-  font-size: 0.8rem;
-  color: var(--accent3);
-  text-shadow: 0 0 8px var(--accent3);
-  margin-top: 0.15rem;
-  letter-spacing: 0.02em;
-}
-
 #hint {
-  opacity: 0.65;
+  opacity: 0.7;
   font-size: 0.75rem;
   margin-top: 0.35rem;
+}
+
+#debug {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 10;
+  pointer-events: none;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  white-space: pre;
+  color: var(--accent3);
+  background: rgba(10, 5, 20, 0.55);
+  border: 1px solid rgba(79, 240, 255, 0.3);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  text-shadow: 0 0 8px rgba(79, 240, 255, 0.4);
+}
+
+.hidden { display: none !important; }
+
+#tunnel {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background: radial-gradient(circle at center, transparent 16%, rgba(0,0,0,0.95) 55%);
+  transition: opacity 0.4s;
+}
+
+#picker {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 5, 20, 0.75);
+  backdrop-filter: blur(4px);
+}
+
+#picker-content {
+  text-align: center;
+  max-width: 90vw;
+}
+
+#picker h2 {
+  color: var(--accent2);
+  font-size: 1.4rem;
+  margin: 0 0 1.5rem 0;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 14px rgba(255, 79, 216, 0.7);
+}
+
+#picker-cards {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.card {
+  width: 200px;
+  background: rgba(20, 10, 40, 0.92);
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  padding: 1.1rem 1rem;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  box-shadow: 0 0 20px rgba(198, 75, 255, 0.3);
+}
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent2);
+  box-shadow: 0 0 30px rgba(255, 79, 216, 0.6);
+}
+.card .name {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: var(--accent2);
+}
+.card .tagline {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  margin: 0.5rem 0 0.6rem 0;
+  font-style: italic;
+}
+.card .effect {
+  font-size: 0.75rem;
+  color: var(--accent3);
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+#picker-hint {
+  margin-top: 1.4rem;
+  font-size: 0.75rem;
+  opacity: 0.55;
 }
