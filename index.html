@@ -23,10 +23,16 @@
 </div>
 <div id="debug">booting…</div>
 <div id="editor-hud" class="hidden">
-  <div class="line"><b>EDIT MODE</b> · E to exit · S to save layout</div>
+  <div class="line"><b>EDIT MODE</b> · E to exit · S to save · M to toggle menu</div>
   <div class="line">piece: <span id="ed-piece"></span> · texture: <span id="ed-tex"></span></div>
-  <div class="line">rot: <span id="ed-rot"></span>° · snap: <span id="ed-snap"></span></div>
-  <div class="line">click=place · right-click=delete · arrow ←→ piece · arrow ↑↓ texture · R=rotate next placement · G=snap · WASD+Space/Shift+mouse=fly · wheel=speed</div>
+  <div class="line">rot: <span id="ed-rot"></span>° · scale: <span id="ed-scale"></span>x · snap: <span id="ed-snap"></span></div>
+  <div class="line">click=place · right-click=delete · ←→ piece · ↑↓ texture · R/F/V=rotate Y/X/Z · +/− resize · N=free-place · IJKL+UO=nudge last · P=set spawn here · G=snap · M=menu · WASD+Space/Shift=fly</div>
+</div>
+<div id="piece-menu" class="hidden"></div>
+<div id="tune-panel">
+  <div class="row"><label>move</label><input id="tune-move" type="number" step="0.5" min="1" max="30"></div>
+  <div class="row"><label>jump</label><input id="tune-jump" type="number" step="0.5" min="1" max="40"></div>
+  <div class="row"><label>gravity</label><input id="tune-gravity" type="number" step="1" min="5" max="80"></div>
 </div>
 <div id="crosshair" class="hidden"></div>
 <canvas id="game"></canvas>

@@ -108,6 +108,86 @@ html, body {
   box-shadow: 0 0 6px rgba(255, 79, 216, 0.8);
 }
 
+#piece-menu {
+  position: fixed;
+  top: 50%;
+  left: 1rem;
+  transform: translateY(-50%);
+  z-index: 20;
+  background: rgba(20, 10, 40, 0.92);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 0.4rem 0;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85rem;
+  color: var(--accent3);
+  max-height: 80vh;
+  overflow-y: auto;
+  width: 28rem;
+  box-shadow: 0 0 20px rgba(198, 75, 255, 0.35);
+}
+#piece-menu .item {
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+#piece-menu .item img {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.3);
+  image-rendering: pixelated;
+}
+#piece-menu .item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#piece-menu .item:hover { background: rgba(198, 75, 255, 0.2); }
+#piece-menu .item.active {
+  background: var(--accent);
+  color: white;
+  font-weight: bold;
+}
+
+#tune-panel {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 18;
+  background: rgba(20, 10, 40, 0.85);
+  border: 1px solid var(--accent3);
+  border-radius: 5px;
+  padding: 0.4rem 0.6rem;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.75rem;
+  color: var(--accent3);
+}
+#tune-panel .row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.15rem 0;
+}
+#tune-panel label {
+  width: 4rem;
+  text-align: right;
+  opacity: 0.85;
+}
+#tune-panel input {
+  width: 3.5rem;
+  background: rgba(10, 5, 20, 0.8);
+  border: 1px solid rgba(79, 240, 255, 0.3);
+  color: var(--accent3);
+  font-family: inherit;
+  font-size: 0.75rem;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
 #tunnel {
   position: fixed;
   inset: 0;

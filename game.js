@@ -136,7 +136,9 @@ fbxResourceManager.onError = (url) => {
 const fbxLoader = new FBXLoader(fbxResourceManager);
 const gltfLoader = new GLTFLoader();
 const _vTmp = new THREE.Vector3();
+const _worldX = new THREE.Vector3(1, 0, 0);
 const _worldY = new THREE.Vector3(0, 1, 0);
+const _worldZ = new THREE.Vector3(0, 0, 1);
 
 async function loadAssetWithTrimesh(url, position, opts = {}) {
   const {
@@ -318,6 +320,8 @@ function placeFromLibrary(lib, childName, position, opts = {}) {
   const {
     scale = 1,
     rotationY = 0,
+    rotationX = 0,
+    rotationZ = 0,
     psxTextureFilter = true,
     alignBottom = false,
     textureUrl = null,
@@ -345,6 +349,8 @@ function placeFromLibrary(lib, childName, position, opts = {}) {
   // proportions baked into the asset.
   mesh.position.set(position[0], position[1], position[2]);
   mesh.rotateOnWorldAxis(_worldY, rotationY);
+  mesh.rotateOnWorldAxis(_worldX, rotationX);
+  mesh.rotateOnWorldAxis(_worldZ, rotationZ);
   // setScalar (not multiplyScalar) so the requested scale is the absolute
   // result regardless of any baked-in scale on the source mesh.
   mesh.scale.setScalar(scale);
@@ -384,6 +390,10 @@ function placeFromLibrary(lib, childName, position, opts = {}) {
       if (!obj.isMesh) return;
       obj.castShadow = true;
       obj.receiveShadow = true;
+      // Some low-poly packs (castle, certain props) bake color per-vertex
+      // instead of using textures. Preserve vertex colors when the geometry
+      // has them so those assets aren't rendered flat-white.
+      const hasVertexColors = !!obj.geometry?.attributes?.color;
       const wasArray = Array.isArray(obj.material);
       const oldMats = wasArray ? obj.material : [obj.material];
       const replaced = oldMats.map(old => {
@@ -393,8 +403,14 @@ function placeFromLibrary(lib, childName, position, opts = {}) {
           tex.minFilter = THREE.NearestFilter;
           tex.generateMipmaps = false;
         }
-        const matOpts = { color: 0xffffff };
+        // Preserve the original material's color when there's no texture (and
+        // no vertex colors) — color-only materials had their color thrown away
+        // before, leaving castle pieces flat-white.
+        let baseColor = 0xffffff;
+        if (!tex && !hasVertexColors && old?.color) baseColor = old.color.getHex();
+        const matOpts = { color: baseColor };
         if (tex) matOpts.map = tex;
+        if (hasVertexColors) matOpts.vertexColors = true;
         if (alphaTest > 0) matOpts.alphaTest = alphaTest;
         if (doubleSide) matOpts.side = THREE.DoubleSide;
         return new THREE.MeshLambertMaterial(matOpts);
@@ -526,13 +542,33 @@ function placeFromLibrary(lib, childName, position, opts = {}) {
 // Load the forest collection so we can pull individual trees out by name.
 const forestLib = await loadAssetLibrary('assets/environment/PSX_Forest_AssetCollection_byStarkCrafts.fbx');
 
-// Load all dungeon libraries — merged into a single name lookup. Editor palette
-// points at the newest converted pack only (it has the most pieces and proper
-// per-material textures embedded from Blender).
+// Load all environment libraries — merged into a single name lookup.
 const dungeonLibA = await loadAssetLibrary('assets/environment/PSX_ModularDungeon.fbx');
 const dungeonLibB = await loadAssetLibrary('assets/environment/More-mod-dungeon/ModularDungenFreeEdition.glb');
 const dungeonLibC = await loadAssetLibrary('assets/environment/PSX-Dungeon/PSXDungeon.glb');
-const dungeonLib = { children: { ...dungeonLibA.children, ...dungeonLibB.children, ...dungeonLibC.children } };
+const dungeonLibD = await loadAssetLibrary('assets/environment/FloatingIsland/FloatingIsland.glb');
+const dungeonLibE = await loadAssetLibrary('assets/environment/DarkFantasyHorror/DarkFantasyHorror1.glb');
+const dungeonLibF = await loadAssetLibrary('assets/environment/DarkFantasyHorror/DarkFantasyHorror2.glb');
+const dungeonLibG = await loadAssetLibrary('assets/environment/More-mod-dungeon/DamagedDungeon.glb');
+const dungeonLibSkel = await loadAssetLibrary('assets/environment/DarkFantasyHorror/Skeleton1.glb');
+const dungeonLibSword = await loadAssetLibrary('assets/environment/DarkFantasyHorror/Sword1.glb');
+const dungeonLibTrees = await loadAssetLibrary('assets/environment/Trees/TreesForest.glb');
+const dungeonLibCastle1 = await loadAssetLibrary('assets/environment/Castle/Castles_and_Forts.glb');
+const dungeonLibCastle2 = await loadAssetLibrary('assets/environment/Castle/castle.glb');
+const dungeonLib = { children: {
+  ...dungeonLibA.children,
+  ...dungeonLibB.children,
+  ...dungeonLibC.children,
+  ...dungeonLibD.children,
+  ...dungeonLibE.children,
+  ...dungeonLibF.children,
+  ...dungeonLibG.children,
+  ...dungeonLibSkel.children,
+  ...dungeonLibSword.children,
+  ...dungeonLibTrees.children,
+  ...dungeonLibCastle1.children,
+  ...dungeonLibCastle2.children,
+} };
 
 // Crop a sub-region of an image into a standalone tileable texture.
 async function loadCroppedTexture(url, sx, sy, sw, sh) {
@@ -631,7 +667,18 @@ const texRubble = TEX_PALETTE.rubble.tex;
 const PIECE_PALETTE = [
   ...Object.keys(dungeonLibB.children),
   ...Object.keys(dungeonLibC.children),
+  ...Object.keys(dungeonLibD.children),
+  ...Object.keys(dungeonLibE.children),
+  ...Object.keys(dungeonLibF.children),
+  ...Object.keys(dungeonLibG.children),
+  ...Object.keys(dungeonLibSkel.children),
+  ...Object.keys(dungeonLibSword.children),
+  ...Object.keys(dungeonLibTrees.children),
+  ...Object.keys(dungeonLibCastle1.children),
+  ...Object.keys(dungeonLibCastle2.children),
 ];
+console.log('[lib] Castles_and_Forts.glb pieces: ' + Object.keys(dungeonLibCastle1.children).join(', '));
+console.log('[lib] castle.glb pieces: ' + Object.keys(dungeonLibCastle2.children).join(', '));
 console.log(`[editor] ${PIECE_PALETTE.length} pieces available, ${TEX_NAMES.length} textures available`);
 
 // One test piece in front-right of spawn to verify scale + texture + collider.
@@ -660,17 +707,42 @@ function trand() { _twrSeed = (_twrSeed * 9301 + 49297) % 233280; return _twrSee
 // everything needed to remove or serialize: { name, pos, rot, texName, mesh }.
 const placedPieces = [];
 
-function placePiece(name, pos, rot, texName) {
+function placePiece(name, pos, rot, texName, scaleMod, rotX, rotZ) {
   const palette = TEX_PALETTE[texName] || TEX_PALETTE.native;
-  // Per-library scale — Blender exports vary by source pack's units.
+  // Per-library default scale — Blender exports vary by source pack's units.
   let pieceScale = 1;
   if (name in dungeonLibB.children) pieceScale = 0.015;
   else if (name in dungeonLibC.children) pieceScale = 0.2;
+  else if (name in dungeonLibD.children) {
+    pieceScale = 0.2;
+    // Floating-island bridges/poles/ropes export at 1/5 the visible size
+    // of the rocks; bump them so they read at the right scale by default.
+    const lower = name.toLowerCase();
+    if (['bridge', 'plank', 'rope', 'pole'].some(k => lower.includes(k))) {
+      pieceScale *= 5;
+    }
+  }
+  else if (name in dungeonLibE.children) pieceScale = 1.0;
+  else if (name in dungeonLibF.children) pieceScale = 1.0;
+  else if (name in dungeonLibG.children) pieceScale = 1.0;
+  else if (name in dungeonLibSkel.children) pieceScale = 1.0;
+  else if (name in dungeonLibSword.children) pieceScale = 1.0;
+  else if (name in dungeonLibTrees.children) pieceScale = 1.0;
+  else if (name in dungeonLibCastle1.children) pieceScale = 1.0;
+  else if (name in dungeonLibCastle2.children) pieceScale = 1.0;
+  // Per-piece overrides for outliers (a single Blender artist's mis-scale).
+  const PIECE_OVERRIDES = { Cube031: 8 };
+  if (PIECE_OVERRIDES[name]) pieceScale *= PIECE_OVERRIDES[name];
   const opts = {
-    scale: pieceScale,
+    scale: pieceScale * (scaleMod || 1),
     alignBottom: true,
-    alphaTest: 0,
+    // 0.5 so foliage with alpha-cutout textures (vines, leaves) renders as
+    // proper cutouts instead of opaque blocks. Solid stone has alpha=1 so
+    // this threshold doesn't affect it.
+    alphaTest: 0.5,
     rotationY: rot,
+    rotationX: rotX || 0,
+    rotationZ: rotZ || 0,
   };
   if (palette.useNative) {
     opts.useNativeTextures = true;
@@ -682,7 +754,12 @@ function placePiece(name, pos, rot, texName) {
     opts.triplanarScale = palette.scale;
   }
   const mesh = placeFromLibrary(dungeonLib, name, pos, opts);
-  const entry = { name, pos: [...pos], rot, texName, mesh };
+  const entry = {
+    name, pos: [...pos], rot,
+    rotX: rotX || 0, rotZ: rotZ || 0,
+    texName, scaleMod: scaleMod || 1,
+    mesh,
+  };
   placedPieces.push(entry);
   return entry;
 }
@@ -793,6 +870,34 @@ for (let i = 0; i < FIREFLY_COUNT; i++) {
     freqZ: 0.4 + srand() * 0.3,
     pulsePhase: srand() * Math.PI * 2,
   });
+}
+
+// ---------- Personal firefly companion (F to toggle in play mode) ----------
+const personalFireflyMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(0.08, 8, 6),
+  new THREE.MeshBasicMaterial({ color: 0xffd87a }),
+);
+const personalFireflyLight = new THREE.PointLight(0xffd87a, 4, 9, 2);
+personalFireflyMesh.visible = false;
+personalFireflyLight.visible = false;
+scene.add(personalFireflyMesh);
+scene.add(personalFireflyLight);
+let companionFireflyOn = false;
+
+function updatePersonalFirefly(now) {
+  if (!companionFireflyOn) return;
+  const p = playerBody.translation();
+  const t = now / 1000;
+  // Slow drift relative to the player so it feels alive.
+  const offX = Math.sin(t * 1.4) * 0.6;
+  const offZ = Math.cos(t * 1.4) * 0.6;
+  const offY = 1.4 + Math.sin(t * 2.2) * 0.12;
+  personalFireflyMesh.position.set(p.x + offX, p.y + offY, p.z + offZ);
+  personalFireflyLight.position.copy(personalFireflyMesh.position);
+  // Subtle pulse
+  const pulse = 0.85 + 0.15 * Math.sin(t * 3);
+  personalFireflyMesh.scale.setScalar(pulse);
+  personalFireflyLight.intensity = 3 + pulse * 2;
 }
 
 function updateFireflies(now) {
@@ -984,9 +1089,12 @@ async function loadCharacter(url, opts = {}) {
 // here match the bone names referenced in the animation FBXs below, so the
 // clips bind cleanly. Mixamo bakes an absolute texture path into the FBX
 // that 404s in the browser, so we force the local PNG via textureUrl.
+// Reverted to FBX — Blender's GLB export changes bone names/structure and
+// breaks the Mixamo animation binding. FBX preserves the Mixamo skeleton
+// the animations were authored against.
 const knight = await loadCharacter('assets/characters/animations/knight5_rigged.fbx', {
-  scale: 0.018, // FBX is ~100m tall in raw units → ~1.8m at this scale
-  textureUrl: 'assets/characters/knight5texture.png',
+  scale: 0.018,
+  textureUrl: 'assets/characters/Material_001_Diffuse.png',
 });
 playerMesh.visible = false; // hide the pink capsule, knight is now the visual
 
@@ -1058,8 +1166,10 @@ function updateAnimState(dt) {
   // the jump animation when we lift off again.
   if (grounded && vy <= 0) {
     airTime = 0;
-    // Land animation removed — straight to idle/run on touchdown.
-    setAnimState(moving ? 'run' : 'idle');
+    // Land animation removed — straight to idle / walk / run on touchdown.
+    // Walk vs run picked by Shift held (matches movement-speed code in step()).
+    const isWalking = keys.has('ShiftLeft') || keys.has('ShiftRight');
+    setAnimState(moving ? (isWalking ? 'walk' : 'run') : 'idle');
   } else {
     if (!grounded) airTime += dt;
     if (airTime > AIR_THRESHOLD) {
@@ -1125,8 +1235,26 @@ function updateFootsteps(dt) {
 
 // ---------- Input ----------
 const keys = new Set();
-addEventListener('keydown', e => { keys.add(e.code); });
-addEventListener('keyup',   e => { keys.delete(e.code); });
+// Game-handled keys: when pointer is locked we suppress default browser
+// behavior so combos like Shift+letter, Tab, Space-scroll, etc. don't
+// accidentally interfere with play.
+const GAME_KEYS = new Set([
+  'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyG',
+  'KeyM', 'KeyN', 'KeyF', 'KeyV', 'KeyP', 'KeyI', 'KeyJ', 'KeyK', 'KeyL',
+  'KeyU', 'KeyO', 'Space', 'ShiftLeft', 'ShiftRight', 'Tab',
+  'BracketLeft', 'BracketRight', 'Equal', 'Minus',
+  'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+  'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5',
+  'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0',
+]);
+addEventListener('keydown', e => {
+  if (document.pointerLockElement === canvas && GAME_KEYS.has(e.code)) e.preventDefault();
+  keys.add(e.code);
+});
+addEventListener('keyup', e => {
+  if (document.pointerLockElement === canvas && GAME_KEYS.has(e.code)) e.preventDefault();
+  keys.delete(e.code);
+});
 
 // ---------- Pause / picker state (must be declared before handlers below) ----------
 let paused = false;
@@ -1207,13 +1335,53 @@ function updateCamera() {
 }
 
 // ---------- Movement / physics step ----------
-const MOVE_SPEED = 8.5;
-const JUMP_VELOCITY = 12;
-const GRAVITY = 28;
+// Movement constants are mutable so the dev tuning panel can adjust them live.
+let MOVE_SPEED = 8.5;
+let JUMP_VELOCITY = 12;
+let GRAVITY = 28;
+
+// Restore saved tuning values from localStorage if present.
+const TUNE_KEY = 'jammy-tune-v1';
+try {
+  const saved = JSON.parse(localStorage.getItem(TUNE_KEY) || 'null');
+  if (saved) {
+    if (typeof saved.move === 'number') MOVE_SPEED = saved.move;
+    if (typeof saved.jump === 'number') JUMP_VELOCITY = saved.jump;
+    if (typeof saved.gravity === 'number') GRAVITY = saved.gravity;
+  }
+} catch {}
+
+// Wire the tuning panel inputs.
+const tuneMoveEl = document.getElementById('tune-move');
+const tuneJumpEl = document.getElementById('tune-jump');
+const tuneGravityEl = document.getElementById('tune-gravity');
+tuneMoveEl.value = MOVE_SPEED;
+tuneJumpEl.value = JUMP_VELOCITY;
+tuneGravityEl.value = GRAVITY;
+function persistTune() {
+  localStorage.setItem(TUNE_KEY, JSON.stringify({ move: MOVE_SPEED, jump: JUMP_VELOCITY, gravity: GRAVITY }));
+}
+tuneMoveEl.addEventListener('input', () => { MOVE_SPEED = parseFloat(tuneMoveEl.value) || MOVE_SPEED; persistTune(); });
+tuneJumpEl.addEventListener('input', () => { JUMP_VELOCITY = parseFloat(tuneJumpEl.value) || JUMP_VELOCITY; persistTune(); });
+tuneGravityEl.addEventListener('input', () => { GRAVITY = parseFloat(tuneGravityEl.value) || GRAVITY; persistTune(); });
 let vy = 0;
 let grounded = false;
 let peakY = 0; // resets on landing — diagnostic for jump-height anomalies
 let spaceWasHeld = false; // edge-detect Space so holding it can't auto-rejump
+
+// Horizontal velocity tracked separately from input so air-control can lerp
+// gradually toward input rather than snapping (commits the player to their
+// jump direction with only mild mid-air adjustment).
+let velX = 0, velZ = 0;
+
+// Coyote time + jump buffer + variable jump-cut tunables.
+let coyoteTimer = 0;
+let jumpBufferTimer = 0;
+const COYOTE_DURATION = 0.10;          // s after walking off a ledge to still allow jump
+const JUMP_BUFFER_DURATION = 0.15;     // s before landing where a Space-press will queue a jump
+const JUMP_CUT_FACTOR = 0.45;          // releasing Space mid-ascent cuts upward velocity to this
+const AIR_CONTROL_RATE = 1.4;          // 1/s — how fast air-velocity drifts toward input (lower = more committed)
+const WALK_FACTOR = 0.4;               // hold Shift in play mode to walk at this fraction of speed
 
 const moveDir = new THREE.Vector3();
 const camForward = new THREE.Vector3();
@@ -1232,18 +1400,47 @@ function step(dt) {
 
   const spaceHeld = keys.has('Space');
   const spaceJustPressed = spaceHeld && !spaceWasHeld;
-  if (grounded) {
-    // Only zero downward velocity (true landing). If we touched ground while
-    // still moving UP (e.g. mid-jump graze of a platform top), preserve the
-    // upward momentum so the jump arc continues naturally past the edge.
-    if (vy < 0) vy = 0;
-    if (spaceJustPressed) {
-      vy = JUMP_VELOCITY;
-      grounded = false;
-    }
+  const spaceJustReleased = !spaceHeld && spaceWasHeld;
+
+  // Tick timers
+  if (spaceJustPressed) jumpBufferTimer = JUMP_BUFFER_DURATION;
+  else jumpBufferTimer = Math.max(0, jumpBufferTimer - dt);
+  if (grounded) coyoteTimer = COYOTE_DURATION;
+  else coyoteTimer = Math.max(0, coyoteTimer - dt);
+
+  // Snap rising velocity to zero on solid landing (was-grounded with negative vy).
+  if (grounded && vy < 0) vy = 0;
+
+  // Jump (with coyote + buffer): fire if we're grounded OR within coyote window
+  // AND a recent Space press is still buffered.
+  if ((grounded || coyoteTimer > 0) && jumpBufferTimer > 0) {
+    vy = JUMP_VELOCITY;
+    jumpBufferTimer = 0;
+    coyoteTimer = 0;
+    grounded = false;
   }
+
+  // Variable jump height: cut upward momentum on Space release while ascending.
+  if (spaceJustReleased && vy > 0) vy *= JUMP_CUT_FACTOR;
+
   spaceWasHeld = spaceHeld;
   vy -= GRAVITY * dt;
+
+  // Horizontal velocity: instant on ground, lerp toward input in air.
+  // Shift held in play mode = walk (precision). Edit mode uses Shift for fly-down,
+  // but step() doesn't run in edit mode so no conflict.
+  const isWalking = keys.has('ShiftLeft') || keys.has('ShiftRight');
+  const speedNow = isWalking ? MOVE_SPEED * WALK_FACTOR : MOVE_SPEED;
+  const targetVX = moveDir.x * speedNow;
+  const targetVZ = moveDir.z * speedNow;
+  if (grounded) {
+    velX = targetVX;
+    velZ = targetVZ;
+  } else {
+    const factor = Math.min(1, AIR_CONTROL_RATE * dt);
+    velX += (targetVX - velX) * factor;
+    velZ += (targetVZ - velZ) * factor;
+  }
 
   // Per-frame idiom effects that touch movement go here.
   let windX = 0, windZ = 0;
@@ -1260,9 +1457,9 @@ function step(dt) {
   else controller.enableSnapToGround(0.4);
 
   controller.computeColliderMovement(playerCollider, {
-    x: moveDir.x * MOVE_SPEED * dt + windX,
+    x: velX * dt + windX,
     y: vy * dt,
-    z: moveDir.z * MOVE_SPEED * dt + windZ,
+    z: velZ * dt + windZ,
   });
   const corrected = controller.computedMovement();
   grounded = controller.computedGrounded();
@@ -1405,7 +1602,10 @@ function updateIdiomOrbits(now) {
 // ---------- Restart ----------
 function restart() {
   playerBody.setNextKinematicTranslation(SPAWN);
+  world.step(); // apply teleport immediately or step() will overwrite with old-pos + delta
   vy = 0;
+  velX = 0;
+  velZ = 0;
   for (const a of activeIdioms) {
     if (a.idiom.cleanup) a.idiom.cleanup(a.state);
     scene.remove(a.mesh);
@@ -1423,6 +1623,11 @@ function restart() {
 }
 addEventListener('keydown', e => {
   if (e.code === 'KeyR' && !editState.active) restart();
+  if (e.code === 'KeyF' && !editState.active) {
+    companionFireflyOn = !companionFireflyOn;
+    personalFireflyMesh.visible = companionFireflyOn;
+    personalFireflyLight.visible = companionFireflyOn;
+  }
 });
 
 // ---------- Editor mode ----------
@@ -1430,10 +1635,17 @@ const editState = {
   active: false,
   pieceIdx: 0,
   texIdx: 0,
-  rotation: 0,
+  rotation: 0,           // Y axis (degrees)
+  rotationX: 0,          // X axis (degrees) — lay flat on ground via 90 here
+  rotationZ: 0,          // Z axis (degrees)
+  scaleMod: 1.0,         // user-controlled multiplier on top of per-library scale
   gridSnap: true,
   flySpeed: 12,
+  menuOpen: false,
+  freePlace: false,      // place at fixed distance in front of camera (no surface snap)
+  freePlaceDist: 4,      // meters in front of camera when freePlace is on
 };
+let lastPlacedEntry = null; // most recent placement; nudge keys (IJKLUO) move this
 const editCam = {
   pos: new THREE.Vector3(),
   yaw: 0,
@@ -1441,16 +1653,90 @@ const editCam = {
 };
 const editorHudEl = document.getElementById('editor-hud');
 const crosshairEl = document.getElementById('crosshair');
+const pieceMenuEl = document.getElementById('piece-menu');
 const edPieceEl = document.getElementById('ed-piece');
 const edTexEl = document.getElementById('ed-tex');
 const edRotEl = document.getElementById('ed-rot');
+const edScaleEl = document.getElementById('ed-scale');
 const edSnapEl = document.getElementById('ed-snap');
+
+// Off-screen renderer for menu thumbnails. Separate WebGL context so it
+// doesn't interfere with the main canvas. Each piece gets rendered once
+// against a neutral background, captured as a data URL, cached on the menu.
+const thumbRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+thumbRenderer.setSize(128, 128);
+thumbRenderer.setClearColor(0x1a0d2a, 1);
+
+function makeThumbnail(name) {
+  const original = dungeonLib.children[name];
+  if (!original) return null;
+  const clone = original.clone(true);
+  // Convert PBR/Phong materials to Lambert (preserve maps) so dim ambient
+  // doesn't render the thumbnail black.
+  clone.traverse(obj => {
+    if (!obj.isMesh) return;
+    const oldMats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    const replaced = oldMats.map(old => {
+      const tex = old?.map || null;
+      const mo = { color: 0xffffff };
+      if (tex) mo.map = tex;
+      return new THREE.MeshLambertMaterial(mo);
+    });
+    obj.material = Array.isArray(obj.material) ? replaced : replaced[0];
+  });
+  const tScene = new THREE.Scene();
+  tScene.add(clone);
+  tScene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.2));
+  const tSun = new THREE.DirectionalLight(0xffffff, 1.0);
+  tSun.position.set(2, 4, 3);
+  tScene.add(tSun);
+  const bbox = new THREE.Box3().setFromObject(clone);
+  const size = bbox.getSize(new THREE.Vector3());
+  const center = bbox.getCenter(new THREE.Vector3());
+  const radius = Math.max(size.length() * 0.6, 0.5);
+  const tCam = new THREE.PerspectiveCamera(40, 1, 0.01, radius * 20);
+  tCam.position.set(center.x + radius * 1.2, center.y + radius * 0.9, center.z + radius * 1.2);
+  tCam.lookAt(center);
+  thumbRenderer.render(tScene, tCam);
+  return thumbRenderer.domElement.toDataURL();
+}
+
+// Build piece-menu list once with thumbnails.
+const _menuItems = [];
+const _thumbT0 = performance.now();
+PIECE_PALETTE.forEach((name, i) => {
+  const el = document.createElement('div');
+  el.className = 'item';
+  let dataUrl = null;
+  try { dataUrl = makeThumbnail(name); } catch (err) { console.warn('[thumb]', name, err); }
+  if (dataUrl) {
+    const img = document.createElement('img');
+    img.src = dataUrl;
+    el.appendChild(img);
+  }
+  const span = document.createElement('span');
+  span.textContent = name;
+  el.appendChild(span);
+  el.addEventListener('click', () => {
+    editState.pieceIdx = i;
+    refreshEditorHud();
+  });
+  pieceMenuEl.appendChild(el);
+  _menuItems.push(el);
+});
+console.log(`[editor] generated ${_menuItems.length} menu thumbnails in ${(performance.now() - _thumbT0).toFixed(0)}ms`);
+// Free the offscreen renderer's GPU resources — we don't need it after this.
+thumbRenderer.dispose();
 
 function refreshEditorHud() {
   edPieceEl.textContent = `${PIECE_PALETTE[editState.pieceIdx]} (${editState.pieceIdx + 1}/${PIECE_PALETTE.length})`;
   edTexEl.textContent = `${TEX_NAMES[editState.texIdx]} (${editState.texIdx + 1}/${TEX_NAMES.length})`;
-  edRotEl.textContent = `${editState.rotation}`;
+  edRotEl.textContent = `Y${editState.rotation} X${editState.rotationX} Z${editState.rotationZ}`;
+  edScaleEl.textContent = editState.scaleMod.toFixed(2);
   edSnapEl.textContent = editState.gridSnap ? 'on (0.5m)' : 'off';
+  // Sync menu highlight + scroll active into view if menu is visible.
+  _menuItems.forEach((el, i) => el.classList.toggle('active', i === editState.pieceIdx));
+  if (editState.menuOpen) _menuItems[editState.pieceIdx]?.scrollIntoView({ block: 'nearest' });
 }
 
 function toggleEditMode() {
@@ -1498,21 +1784,72 @@ function updateEditorCamera(dt) {
 function tryPlacePiece() {
   const ray = new THREE.Raycaster();
   ray.setFromCamera({ x: 0, y: 0 }, camera);
-  // Recursive — needed so Group-based pieces (their sub-meshes) register hits.
-  const hits = ray.intersectObjects(collidables, true);
-  if (!hits.length) return;
-  const hit = hits[0];
-  let { x, y, z } = hit.point;
+  let placePoint;
+  if (editState.freePlace) {
+    // Fixed distance in front of the camera — lets you place mid-air.
+    placePoint = ray.ray.origin.clone().addScaledVector(ray.ray.direction, editState.freePlaceDist);
+  } else {
+    const hits = ray.intersectObjects(collidables, true);
+    if (!hits.length) return;
+    placePoint = hits[0].point;
+  }
+  let { x, y, z } = placePoint;
   if (editState.gridSnap) {
     x = Math.round(x * 2) / 2;
     z = Math.round(z * 2) / 2;
     y = Math.round(y * 2) / 2;
   }
-  // Lift by a hair to prevent z-fighting with the surface we're snapping onto.
-  y += 0.01;
+  // Tiny y bias for surface placement only — avoids z-fighting with floors.
+  if (!editState.freePlace) y += 0.01;
   const name = PIECE_PALETTE[editState.pieceIdx];
   const texName = TEX_NAMES[editState.texIdx];
-  placePiece(name, [x, y, z], editState.rotation * Math.PI / 180, texName);
+  lastPlacedEntry = placePiece(
+    name, [x, y, z],
+    editState.rotation * Math.PI / 180,
+    texName, editState.scaleMod,
+    editState.rotationX * Math.PI / 180,
+    editState.rotationZ * Math.PI / 180,
+  );
+}
+
+// Move the last-placed entry by a delta. Updates mesh, position record, and
+// rebuilds the trimesh collider at the new world position so collision matches.
+function nudgeLastPlaced(dx, dy, dz) {
+  if (!lastPlacedEntry) return;
+  const e = lastPlacedEntry;
+  e.pos[0] += dx; e.pos[1] += dy; e.pos[2] += dz;
+  e.mesh.position.x += dx;
+  e.mesh.position.y += dy;
+  e.mesh.position.z += dz;
+  e.mesh.updateMatrixWorld(true);
+  // Rebuild colliders at new position.
+  const oldBodies = e.mesh.userData.bodies || [];
+  for (const b of oldBodies) world.removeRigidBody(b);
+  e.mesh.userData.bodies = [];
+  e.mesh.traverse(obj => {
+    if (!obj.isMesh) return;
+    const geo = obj.geometry;
+    const posAttr = geo.attributes.position;
+    if (!posAttr) return;
+    obj.updateMatrixWorld(true);
+    const verts = new Float32Array(posAttr.count * 3);
+    for (let i = 0; i < posAttr.count; i++) {
+      _vTmp.fromBufferAttribute(posAttr, i);
+      _vTmp.applyMatrix4(obj.matrixWorld);
+      verts[i * 3]     = _vTmp.x;
+      verts[i * 3 + 1] = _vTmp.y;
+      verts[i * 3 + 2] = _vTmp.z;
+    }
+    let indices;
+    if (geo.index) indices = new Uint32Array(geo.index.array);
+    else {
+      indices = new Uint32Array(posAttr.count);
+      for (let i = 0; i < posAttr.count; i++) indices[i] = i;
+    }
+    const body = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
+    world.createCollider(RAPIER.ColliderDesc.trimesh(verts, indices), body);
+    e.mesh.userData.bodies.push(body);
+  });
 }
 
 function tryDeletePiece() {
@@ -1543,7 +1880,10 @@ function saveLayout() {
     name: p.name,
     pos: p.pos,
     rot: p.rot,
+    rotX: p.rotX,
+    rotZ: p.rotZ,
     texName: p.texName,
+    scaleMod: p.scaleMod,
   }));
   localStorage.setItem(SAVED_LAYOUT_KEY, JSON.stringify(data));
   console.log(`[editor] saved ${data.length} platforms to localStorage`);
@@ -1552,7 +1892,10 @@ function saveLayout() {
 }
 
 addEventListener('keydown', e => {
-  if (e.repeat) return;
+  // Nudge keys allow repeat (so holding moves the piece continuously).
+  // Everything else is press-once.
+  const NUDGE_KEYS = ['KeyI', 'KeyJ', 'KeyK', 'KeyL', 'KeyU', 'KeyO'];
+  if (e.repeat && !NUDGE_KEYS.includes(e.code)) return;
   if (e.code === 'KeyE') toggleEditMode();
   if (!editState.active) return;
   if (e.code === 'KeyT' || e.code === 'ArrowUp') { editState.texIdx = (editState.texIdx + 1) % TEX_NAMES.length; refreshEditorHud(); }
@@ -1560,8 +1903,46 @@ addEventListener('keydown', e => {
   if (e.code === 'BracketRight' || e.code === 'ArrowRight') { editState.pieceIdx = (editState.pieceIdx + 1) % PIECE_PALETTE.length; refreshEditorHud(); }
   if (e.code === 'BracketLeft' || e.code === 'ArrowLeft') { editState.pieceIdx = (editState.pieceIdx - 1 + PIECE_PALETTE.length) % PIECE_PALETTE.length; refreshEditorHud(); }
   if (e.code === 'KeyR') { editState.rotation = (editState.rotation + 90) % 360; refreshEditorHud(); }
+  if (e.code === 'KeyF') { editState.rotationX = (editState.rotationX + 90) % 360; refreshEditorHud(); }
+  if (e.code === 'KeyV') { editState.rotationZ = (editState.rotationZ + 90) % 360; refreshEditorHud(); }
+  if (e.code === 'KeyN') { editState.freePlace = !editState.freePlace; refreshEditorHud(); }
+  if (e.code === 'KeyP') {
+    // Set spawn to current camera position + teleport player. Player respawns
+    // here on R / fall-out-of-world too. Force a world.step so the teleport
+    // takes effect even though the play loop is paused in edit mode.
+    SPAWN.x = editCam.pos.x;
+    SPAWN.y = editCam.pos.y;
+    SPAWN.z = editCam.pos.z;
+    playerBody.setNextKinematicTranslation(SPAWN);
+    world.step();
+    vy = 0;
+    velX = 0;
+    velZ = 0;
+    console.log(`[editor] spawn set to (${SPAWN.x.toFixed(1)}, ${SPAWN.y.toFixed(1)}, ${SPAWN.z.toFixed(1)})`);
+  }
+  // Nudge the last-placed piece by 0.1m on world axes.
+  const NUDGE = 0.1;
+  if (e.code === 'KeyI') nudgeLastPlaced(0, 0, NUDGE);
+  if (e.code === 'KeyK') nudgeLastPlaced(0, 0, -NUDGE);
+  if (e.code === 'KeyJ') nudgeLastPlaced(-NUDGE, 0, 0);
+  if (e.code === 'KeyL') nudgeLastPlaced(NUDGE, 0, 0);
+  if (e.code === 'KeyU') nudgeLastPlaced(0, NUDGE, 0);
+  if (e.code === 'KeyO') nudgeLastPlaced(0, -NUDGE, 0);
   if (e.code === 'KeyG') { editState.gridSnap = !editState.gridSnap; refreshEditorHud(); }
   if (e.code === 'KeyS') saveLayout();
+  if (e.code === 'KeyM') {
+    editState.menuOpen = !editState.menuOpen;
+    pieceMenuEl.classList.toggle('hidden', !editState.menuOpen);
+    refreshEditorHud();
+  }
+  if (e.code === 'Equal' || e.code === 'NumpadAdd') {
+    editState.scaleMod = Math.min(5, Math.round((editState.scaleMod + 0.1) * 10) / 10);
+    refreshEditorHud();
+  }
+  if (e.code === 'Minus' || e.code === 'NumpadSubtract') {
+    editState.scaleMod = Math.max(0.1, Math.round((editState.scaleMod - 0.1) * 10) / 10);
+    refreshEditorHud();
+  }
   if (e.code.startsWith('Digit')) {
     const n = parseInt(e.code.slice(5), 10);
     if (n >= 1 && n <= Math.min(9, PIECE_PALETTE.length)) {
@@ -1597,6 +1978,7 @@ function loop(now) {
     updateCamera();
   }
   updateFireflies(now);
+  updatePersonalFirefly(now);
   renderer.render(scene, camera);
 
   frames++;
