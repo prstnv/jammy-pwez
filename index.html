@@ -19,8 +19,16 @@
 <div id="hud">
   <div id="username">loading…</div>
   <div id="hint">Click canvas to capture mouse · WASD move · Space jump · Mouse look · Scroll zoom · R restart · Esc release</div>
+  <div id="portal-target">→ loading destination…</div>
 </div>
 <div id="debug">booting…</div>
+<div id="editor-hud" class="hidden">
+  <div class="line"><b>EDIT MODE</b> · E to exit · S to save layout</div>
+  <div class="line">piece: <span id="ed-piece"></span> · texture: <span id="ed-tex"></span></div>
+  <div class="line">rot: <span id="ed-rot"></span>° · snap: <span id="ed-snap"></span></div>
+  <div class="line">click=place · right-click=delete · arrow ←→ piece · arrow ↑↓ texture · R=rotate next placement · G=snap · WASD+Space/Shift+mouse=fly · wheel=speed</div>
+</div>
+<div id="crosshair" class="hidden"></div>
 <canvas id="game"></canvas>
 <div id="tunnel" class="hidden"></div>
 <div id="picker" class="hidden">
