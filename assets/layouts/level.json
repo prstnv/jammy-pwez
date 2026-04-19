@@ -1511,8 +1511,7 @@
       "texName": "native",
       "scaleMod": 0.4665073802097331,
       "animate": {
-        "amp": 25,
-        "period": 15
+        "preset": "talllift"
       }
     }
   ],

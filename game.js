@@ -8,7 +8,7 @@ import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 // outbound destination from the registry.
 const incoming = Portal.readPortalParams();
 document.getElementById('username').textContent = incoming.username;
-const LOBBY_URL = 'https://callumhyoung.github.io/gamejam/';
+const LOBBY_URL = 'https://callumhyoung.github.io/gamejam1-lobby/';
 let randomPortalTarget = null;
 Portal.pickPortalTarget().then(t => { randomPortalTarget = t; });
 
@@ -1993,6 +1993,17 @@ if (isAdmin) localStorage.setItem(ADMIN_KEY, '1');
 const adminPromptEl = document.getElementById('admin-prompt');
 const adminInputEl = document.getElementById('admin-input');
 
+// Hide developer HUD elements (debug info, live tuning panel) for non-admin
+// visitors. The editor HUD is already gated behind isAdmin via E key.
+function applyAdminHudVisibility() {
+  const display = isAdmin ? '' : 'none';
+  const dbg = document.getElementById('debug');
+  const tune = document.getElementById('tune-panel');
+  if (dbg) dbg.style.display = display;
+  if (tune) tune.style.display = display;
+}
+applyAdminHudVisibility();
+
 function openAdminPrompt() {
   adminPromptEl.classList.remove('hidden');
   adminInputEl.value = '';
@@ -2008,6 +2019,7 @@ adminInputEl.addEventListener('keydown', e => {
     if (adminInputEl.value === ADMIN_CODE) {
       isAdmin = true;
       localStorage.setItem(ADMIN_KEY, '1');
+      applyAdminHudVisibility();
       console.log('[admin] unlocked — E now toggles editor, Ctrl+S saves');
     }
     closeAdminPrompt();
@@ -2016,6 +2028,54 @@ adminInputEl.addEventListener('keydown', e => {
     closeAdminPrompt();
     e.preventDefault();
   }
+});
+
+// ---------- Pause menu (settings) ----------
+const VOL_MUSIC_KEY = 'jammy-vol-music';
+const VOL_FOOT_KEY  = 'jammy-vol-foot';
+const pauseMenuEl   = document.getElementById('pause-menu');
+const volMusicEl    = document.getElementById('vol-music');
+const volFootEl     = document.getElementById('vol-foot');
+const volMusicValEl = document.getElementById('vol-music-val');
+const volFootValEl  = document.getElementById('vol-foot-val');
+let _pauseMenuOpen = false;
+
+const _allFootsteps = [...grassFootsteps, ...stoneFootsteps];
+function setMusicVolume(v) {
+  music.volume = v;
+  volMusicEl.value = v;
+  volMusicValEl.textContent = (v * 100).toFixed(0) + '%';
+  localStorage.setItem(VOL_MUSIC_KEY, String(v));
+}
+function setFootVolume(v) {
+  for (const a of _allFootsteps) a.volume = v;
+  volFootEl.value = v;
+  volFootValEl.textContent = (v * 100).toFixed(0) + '%';
+  localStorage.setItem(VOL_FOOT_KEY, String(v));
+}
+// Restore persisted volumes (or use defaults).
+const _savedMusic = localStorage.getItem(VOL_MUSIC_KEY);
+const _savedFoot  = localStorage.getItem(VOL_FOOT_KEY);
+setMusicVolume(_savedMusic !== null ? parseFloat(_savedMusic) : 0.4);
+setFootVolume( _savedFoot  !== null ? parseFloat(_savedFoot)  : 0.5);
+volMusicEl.addEventListener('input', () => setMusicVolume(parseFloat(volMusicEl.value)));
+volFootEl .addEventListener('input', () => setFootVolume( parseFloat(volFootEl.value)));
+
+function openPauseMenu() {
+  _pauseMenuOpen = true;
+  pauseMenuEl.classList.remove('hidden');
+  if (document.pointerLockElement === canvas) document.exitPointerLock();
+  // Drop all currently-held movement keys so the player doesn't walk while paused.
+  keys.clear();
+}
+function closePauseMenu() {
+  _pauseMenuOpen = false;
+  pauseMenuEl.classList.add('hidden');
+}
+// Engaging pointer lock (canvas click) auto-closes the pause menu so the
+// player goes straight back to play.
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement === canvas && _pauseMenuOpen) closePauseMenu();
 });
 
 // ---------- Lighting panel UI ----------
@@ -2583,7 +2643,7 @@ function serializeLayout() {
       rotZ: p.rotZ,
       texName: p.texName,
       scaleMod: p.scaleMod,
-      animate: p.animate ? { axis: p.animate.axis, amp: p.animate.amp, period: p.animate.period } : null,
+      animate: p.animate ? { preset: p.animate.preset } : null,
     })),
     lights: placedLights.map(l => ({
       type: l.type,
@@ -2651,8 +2711,17 @@ function loadLayout(data) {
   for (const p of pieces) {
     const placed = placePiece(p.name, p.pos, p.rot, p.texName, p.scaleMod, p.rotX, p.rotZ);
     if (p.animate && placed) {
-      placed.animate = { ...p.animate, startT: performance.now() / 1000 };
-      _buildBodies(placed, true);
+      // Resolve preset name. Newer saves store {preset}; older saves stored
+      // raw {axis, amp, period} from Phase 1 — infer the preset for those.
+      let presetKey = p.animate.preset;
+      if (!presetKey) {
+        const a = p.animate.axis, m = p.animate.amp, pd = p.animate.period;
+        if (a === 'y' && m === 2   && pd === 3) presetKey = 'lift';
+        else if (a === 'x' && m === 2   && pd === 3) presetKey = 'slide';
+        else if (a === 'y' && m === 0.5 && pd === 1) presetKey = 'pulse';
+        else presetKey = 'lift'; // safe default
+      }
+      if (ANIM_PRESETS[presetKey]) toggleElevator(placed, presetKey);
     }
   }
   for (const l of lights) {
@@ -2706,6 +2775,17 @@ addEventListener('keydown', e => {
   if (e.repeat && !REPEAT_KEYS.includes(e.code)) return;
   // Skip game keys while typing into a focused input (e.g. admin prompt).
   if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  // Escape toggles the pause/settings menu (browser-released pointer-lock
+  // also fires this key — same handler covers both). Skip if admin prompt
+  // is showing (its own handler will close it).
+  if (e.code === 'Escape' && adminPromptEl.classList.contains('hidden')) {
+    if (_pauseMenuOpen) closePauseMenu();
+    else openPauseMenu();
+    e.preventDefault();
+    return;
+  }
+  // No game inputs while pause menu is open.
+  if (_pauseMenuOpen) return;
   // Enter opens the admin-unlock prompt (only if not already admin).
   if (e.code === 'Enter' && !isAdmin) {
     openAdminPrompt();
@@ -2900,31 +2980,49 @@ const randomPortal = createPortal({ position: [-2.30, 1.30,  12.84], kind: 'rain
 
 let _portalRedirecting = false;
 const PORTAL_TRIGGER_RADIUS = 1.10;
+const PORTAL_LABEL_RADIUS = 4.0; // show label within this distance
+const portalLabelEl = document.getElementById('portal-label');
 function checkPortalTriggers() {
   if (_portalRedirecting) return;
   const p = playerBody.translation();
-  // Lobby portal — always available.
-  {
-    const a = lobbyPortal.position;
-    const dx = p.x - a.x, dy = p.y - a.y, dz = p.z - a.z;
-    if (dx*dx + dz*dz < PORTAL_TRIGGER_RADIUS * PORTAL_TRIGGER_RADIUS && Math.abs(dy) < 1.4) {
-      _portalRedirecting = true;
-      Portal.sendPlayerThroughPortal(LOBBY_URL, {
-        username: incoming.username, color: incoming.color, speed: 8.5,
-      });
-      return;
-    }
+
+  const lp = lobbyPortal.position;
+  const ldx = p.x - lp.x, ldy = p.y - lp.y, ldz = p.z - lp.z;
+  const lDistSq = ldx*ldx + ldz*ldz;
+
+  const rp = randomPortal.position;
+  const rdx = p.x - rp.x, rdy = p.y - rp.y, rdz = p.z - rp.z;
+  const rDistSq = rdx*rdx + rdz*rdz;
+
+  // Trigger redirect if walked through.
+  if (lDistSq < PORTAL_TRIGGER_RADIUS * PORTAL_TRIGGER_RADIUS && Math.abs(ldy) < 1.4) {
+    _portalRedirecting = true;
+    Portal.sendPlayerThroughPortal(LOBBY_URL, {
+      username: incoming.username, color: incoming.color, speed: 8.5,
+    });
+    return;
   }
-  // Random portal — only fires once a registry destination is loaded.
-  if (randomPortalTarget) {
-    const a = randomPortal.position;
-    const dx = p.x - a.x, dy = p.y - a.y, dz = p.z - a.z;
-    if (dx*dx + dz*dz < PORTAL_TRIGGER_RADIUS * PORTAL_TRIGGER_RADIUS && Math.abs(dy) < 1.4) {
-      _portalRedirecting = true;
-      Portal.sendPlayerThroughPortal(randomPortalTarget.url, {
-        username: incoming.username, color: incoming.color, speed: 8.5,
-      });
-    }
+  if (randomPortalTarget && rDistSq < PORTAL_TRIGGER_RADIUS * PORTAL_TRIGGER_RADIUS && Math.abs(rdy) < 1.4) {
+    _portalRedirecting = true;
+    Portal.sendPlayerThroughPortal(randomPortalTarget.url, {
+      username: incoming.username, color: incoming.color, speed: 8.5,
+    });
+    return;
+  }
+
+  // Proximity label — show whichever portal is closer if within range.
+  const labelMaxSq = PORTAL_LABEL_RADIUS * PORTAL_LABEL_RADIUS;
+  let label = null;
+  if (lDistSq < labelMaxSq && lDistSq <= rDistSq) {
+    label = '→ Jam Lobby';
+  } else if (rDistSq < labelMaxSq) {
+    label = '→ Random Jam Game';
+  }
+  if (label) {
+    portalLabelEl.textContent = label;
+    portalLabelEl.classList.remove('hidden');
+  } else {
+    portalLabelEl.classList.add('hidden');
   }
 }
 

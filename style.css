@@ -188,6 +188,74 @@ html, body {
   border-radius: 3px;
 }
 
+#portal-label {
+  position: fixed;
+  top: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  pointer-events: none;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: var(--accent2);
+  text-shadow: 0 0 14px rgba(255, 79, 216, 0.85), 0 0 4px rgba(0, 0, 0, 0.9);
+  letter-spacing: 0.05em;
+  background: rgba(10, 5, 20, 0.55);
+  border: 1px solid rgba(255, 79, 216, 0.5);
+  border-radius: 8px;
+  padding: 0.5rem 1.2rem;
+  backdrop-filter: blur(2px);
+  white-space: nowrap;
+}
+
+#pause-menu {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 200;
+  background: rgba(20, 10, 40, 0.95);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 1.4rem 1.6rem;
+  font-family: ui-monospace, Consolas, monospace;
+  color: var(--accent3);
+  min-width: 22rem;
+  box-shadow: 0 0 30px rgba(198, 75, 255, 0.5);
+}
+#pause-menu h2 {
+  color: var(--accent2);
+  margin: 0 0 1rem 0;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+#pause-menu .row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.5rem 0;
+}
+#pause-menu .row label {
+  width: 6rem;
+  text-align: right;
+}
+#pause-menu .row input[type="range"] {
+  flex: 1;
+}
+#pause-menu .row span {
+  width: 2.5rem;
+  text-align: right;
+  opacity: 0.7;
+  font-size: 0.85rem;
+}
+#pause-menu .hint {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  opacity: 0.55;
+  text-align: center;
+}
+
 #admin-prompt {
   position: fixed;
   top: 50%;
