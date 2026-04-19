@@ -19,20 +19,42 @@
 <div id="hud">
   <div id="username">loading…</div>
   <div id="hint">Click canvas to capture mouse · WASD move · Space jump · Mouse look · Scroll zoom · R restart · Esc release</div>
-  <div id="portal-target">→ loading destination…</div>
 </div>
 <div id="debug">booting…</div>
 <div id="editor-hud" class="hidden">
-  <div class="line"><b>EDIT MODE</b> · E to exit · S to save · M to toggle menu</div>
+  <div class="line"><b>EDIT MODE</b> · E to exit · Ctrl+S to save (downloads JSON) · drag a JSON onto the page to load · M to toggle menu</div>
   <div class="line">piece: <span id="ed-piece"></span> · texture: <span id="ed-tex"></span></div>
   <div class="line">rot: <span id="ed-rot"></span>° · scale: <span id="ed-scale"></span>x · snap: <span id="ed-snap"></span></div>
-  <div class="line">click=place · right-click=delete · ←→ piece · ↑↓ texture · R/F/V=rotate Y/X/Z · +/− resize · N=free-place · IJKL+UO=nudge last · P=set spawn here · G=snap · M=menu · WASD+Space/Shift=fly</div>
+  <div class="line">click=place · right-click=delete · ←→ piece · ↑↓ texture · R/F/V=rotate Y/X/Z (Shift=15° Alt=5°, hold to spin) · +/− resize · N=free-place · B=light mode (crosshair-aim, click=place/select, right-click=delete; Esc to use panel, click canvas to refocus) · IJKL=nudge last (X/Z) · U/O=nudge up/down (Shift=fine, Alt=ultra-fine) · P=set spawn here · 1-8=animate aimed piece (1lift 2slide 3orbit 4flip 5spin 6swing 7pulse 8tall-lift-25m) · Z=toggle lift · G=snap · M=menu · WASD+Space/Shift=fly</div>
 </div>
 <div id="piece-menu" class="hidden"></div>
 <div id="tune-panel">
   <div class="row"><label>move</label><input id="tune-move" type="number" step="0.5" min="1" max="30"></div>
   <div class="row"><label>jump</label><input id="tune-jump" type="number" step="0.5" min="1" max="40"></div>
   <div class="row"><label>gravity</label><input id="tune-gravity" type="number" step="1" min="5" max="80"></div>
+</div>
+<div id="admin-prompt" class="hidden">
+  <div class="title">enter admin code</div>
+  <input type="password" id="admin-input" autocomplete="off" />
+  <div class="hint">Enter to submit · Esc to cancel</div>
+</div>
+<div id="lighting-panel" class="hidden">
+  <div class="title">LIGHT</div>
+  <div class="row"><label>type</label>
+    <select id="lp-type">
+      <option value="point">point (invisible source, omni-direction)</option>
+      <option value="spot">spot (cone aimed away from surface)</option>
+      <option value="candle">candle (flame + auto-flicker)</option>
+    </select>
+  </div>
+  <div class="row colorrow"><label>color</label><div id="lp-colors"></div></div>
+  <div class="row"><label>intensity</label><input id="lp-intensity" type="range" min="0" max="20" step="0.1"><span id="lp-intensity-val"></span></div>
+  <div class="row"><label>range (m)</label><input id="lp-distance" type="range" min="0.5" max="60" step="0.5"><span id="lp-distance-val"></span></div>
+  <div class="row" id="lp-spread-row"><label>spread (°)</label><input id="lp-spread" type="range" min="5" max="89" step="1"><span id="lp-spread-val"></span></div>
+  <div class="row"><label>flicker</label><input id="lp-flicker" type="range" min="0" max="1" step="0.05"><span id="lp-flicker-val"></span></div>
+  <div class="row"><label>pulse Hz</label><input id="lp-pulseHz" type="range" min="0" max="5" step="0.05"><span id="lp-pulseHz-val"></span></div>
+  <div class="row"><label>pulse depth</label><input id="lp-pulseDepth" type="range" min="0" max="1" step="0.05"><span id="lp-pulseDepth-val"></span></div>
+  <div class="hint">click a marker to select · click empty surface to place · right-click to delete</div>
 </div>
 <div id="crosshair" class="hidden"></div>
 <canvas id="game"></canvas>
@@ -44,7 +66,6 @@
     <div id="picker-hint">Every gate demands a choice. Effects fade after a while. Press R to restart the run.</div>
   </div>
 </div>
-<script src="portal.js"></script>
 <script type="module" src="game.js"></script>
 </body>
 </html>

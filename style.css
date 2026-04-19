@@ -188,6 +188,110 @@ html, body {
   border-radius: 3px;
 }
 
+#admin-prompt {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 200;
+  background: rgba(20, 10, 40, 0.95);
+  border: 1px solid var(--accent2);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  font-family: ui-monospace, Consolas, monospace;
+  color: var(--accent3);
+  box-shadow: 0 0 30px rgba(255, 79, 216, 0.5);
+  text-align: center;
+  min-width: 18rem;
+}
+#admin-prompt .title {
+  color: var(--accent2);
+  font-weight: bold;
+  margin-bottom: 0.6rem;
+}
+#admin-prompt input {
+  width: 100%;
+  background: rgba(10, 5, 20, 0.8);
+  border: 1px solid rgba(79, 240, 255, 0.4);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 4px;
+  text-align: center;
+}
+#admin-prompt .hint {
+  margin-top: 0.5rem;
+  font-size: 0.7rem;
+  opacity: 0.6;
+}
+
+#lighting-panel {
+  position: fixed;
+  top: 50%;
+  right: 1rem;
+  transform: translateY(-50%);
+  z-index: 22;
+  background: rgba(20, 10, 40, 0.92);
+  border: 1px solid var(--accent2);
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.78rem;
+  color: var(--accent3);
+  width: 22rem;
+  box-shadow: 0 0 18px rgba(255, 79, 216, 0.3);
+}
+#lighting-panel .title {
+  color: var(--accent2);
+  font-weight: bold;
+  margin-bottom: 0.4rem;
+  letter-spacing: 0.05em;
+}
+#lighting-panel .row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.2rem 0;
+}
+#lighting-panel .row label {
+  width: 5.5rem;
+  text-align: right;
+  opacity: 0.85;
+}
+#lighting-panel .row select,
+#lighting-panel .row input[type="range"] {
+  flex: 1;
+}
+#lighting-panel .row span {
+  width: 2.5rem;
+  text-align: right;
+  opacity: 0.7;
+  font-size: 0.7rem;
+}
+#lighting-panel .colorrow #lp-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: 1;
+}
+#lighting-panel .colorrow .swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+}
+#lighting-panel .colorrow .swatch.active {
+  border: 2px solid var(--accent2);
+  box-shadow: 0 0 6px rgba(255, 79, 216, 0.7);
+}
+#lighting-panel .hint {
+  margin-top: 0.6rem;
+  font-size: 0.7rem;
+  opacity: 0.55;
+}
+
 #tunnel {
   position: fixed;
   inset: 0;

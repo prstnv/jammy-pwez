@@ -4,14 +4,8 @@ import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
-const incoming = Portal.readPortalParams();
-document.getElementById('username').textContent = incoming.username;
-
-// Fetch the jam registry destination this game's portal will send players to.
-// Async, returns null if registry is unreachable.
-const portalTarget = await Portal.pickPortalTarget();
-const portalEl = document.getElementById('portal-target');
-portalEl.textContent = portalTarget ? `→ ${portalTarget.title}` : '→ no destinations yet';
+// Portals removed for now — will be re-added before recommitting per jam contract.
+document.getElementById('username').textContent = 'climber';
 
 await RAPIER.init();
 
@@ -249,34 +243,6 @@ async function loadAssetWithTrimesh(url, position, opts = {}) {
 // Placeholder gray-box layout retired — dungeon climb is built below from
 // PSX_ModularDungeon library pieces. See the dungeonLayout block.
 
-// The exit portal — walking through this arch sends the player to another jam game.
-const portalArch = await loadAssetWithTrimesh('assets/environment/arch.fbx', [0, 0, 8], {
-  scale: 0.3,
-  alignBottom: true,
-  textureUrl: 'assets/environment/arch.png',
-});
-
-let redirecting = false;
-function checkPortalArchTrigger() {
-  if (redirecting || !portalTarget || !portalArch) return;
-  const p = playerBody.translation();
-  const a = portalArch.position;
-  const dx = p.x - a.x;
-  const dz = p.z - a.z;
-  // Horizontal-only check: arch sits centered at ~1.8m up so a Y-inclusive
-  // sphere check won't fire for a grounded player. Player must walk into the
-  // hole horizontally (within 1m of arch center) to trigger.
-  if (dx * dx + dz * dz < 1.0 * 1.0) {
-    redirecting = true;
-    portalEl.textContent = `→ traveling to ${portalTarget.title}…`;
-    Portal.sendPlayerThroughPortal(portalTarget.url, {
-      username: incoming.username,
-      color: incoming.color,
-      speed: 8.5,
-    });
-  }
-}
-
 // ---------- Multi-asset library loader ----------
 // FBX files like the forest collection contain many named meshes (trees, rocks,
 // etc.) packed into one file. We load the FBX once, expose its meshes by name,
@@ -335,6 +301,8 @@ function placeFromLibrary(lib, childName, position, opts = {}) {
     triplanarScale = 0.5,   // world units per texture tile (smaller value = bigger tile)
     useNativeTextures = false, // keep each sub-mesh's own map (artist intent), just
                                 // convert lit materials to MeshBasicMaterial for visibility
+    preserveNonUniformScale = false, // multiply by original.scale instead of setScalar
+                                      // (only needed when artist baked non-uniform scale)
   } = opts;
   const original = lib.children[childName];
   if (!original) {
@@ -351,9 +319,15 @@ function placeFromLibrary(lib, childName, position, opts = {}) {
   mesh.rotateOnWorldAxis(_worldY, rotationY);
   mesh.rotateOnWorldAxis(_worldX, rotationX);
   mesh.rotateOnWorldAxis(_worldZ, rotationZ);
-  // setScalar (not multiplyScalar) so the requested scale is the absolute
-  // result regardless of any baked-in scale on the source mesh.
-  mesh.scale.setScalar(scale);
+  // setScalar gives clean absolute size in most cases. preserveNonUniformScale
+  // is the opt-in for libraries that baked artist-intended non-uniform scale.
+  const os = original.scale;
+  const nonUniform = Math.abs(os.x - os.y) > 0.001 || Math.abs(os.y - os.z) > 0.001;
+  if (preserveNonUniformScale && nonUniform) {
+    mesh.scale.set(os.x * scale, os.y * scale, os.z * scale);
+  } else {
+    mesh.scale.setScalar(scale);
+  }
   scene.add(mesh);
   mesh.updateMatrixWorld(true);
 
@@ -555,7 +529,13 @@ const dungeonLibSword = await loadAssetLibrary('assets/environment/DarkFantasyHo
 const dungeonLibTrees = await loadAssetLibrary('assets/environment/Trees/TreesForest.glb');
 const dungeonLibCastle1 = await loadAssetLibrary('assets/environment/Castle/Castles_and_Forts.glb');
 const dungeonLibCastle2 = await loadAssetLibrary('assets/environment/Castle/castle.glb');
+const dungeonLibBooks = await loadAssetLibrary('assets/environment/Books/Books.glb');
+const dungeonLibGothic = await loadAssetLibrary('assets/environment/Gothic%20Furniture/GothicFurniture.glb');
+const dungeonLibAssets = await loadAssetLibrary('assets/environment/More-mod-dungeon/Assets.glb');
+const dungeonLibDracula = await loadAssetLibrary('assets/environment/DraculaAssets/Medieval_Dracula_Assets.glb');
+const dungeonLibDoor = await loadAssetLibrary('assets/environment/More-mod-dungeon/Door.glb');
 const dungeonLib = { children: {
+  ...dungeonLibDoor.children,
   ...dungeonLibA.children,
   ...dungeonLibB.children,
   ...dungeonLibC.children,
@@ -568,6 +548,11 @@ const dungeonLib = { children: {
   ...dungeonLibTrees.children,
   ...dungeonLibCastle1.children,
   ...dungeonLibCastle2.children,
+  ...dungeonLibBooks.children,
+  ...dungeonLibGothic.children,
+  ...dungeonLibAssets.children,
+  ...dungeonLibDracula.children,
+  ...dungeonLibDoor.children,
 } };
 
 // Crop a sub-region of an image into a standalone tileable texture.
@@ -665,6 +650,7 @@ const texRubble = TEX_PALETTE.rubble.tex;
 // proper embedded textures. The original FBX libA is excluded because its
 // materials don't render correctly without the trim-sheet override hack.
 const PIECE_PALETTE = [
+  ...Object.keys(dungeonLibDoor.children),
   ...Object.keys(dungeonLibB.children),
   ...Object.keys(dungeonLibC.children),
   ...Object.keys(dungeonLibD.children),
@@ -676,9 +662,24 @@ const PIECE_PALETTE = [
   ...Object.keys(dungeonLibTrees.children),
   ...Object.keys(dungeonLibCastle1.children),
   ...Object.keys(dungeonLibCastle2.children),
+  // Books, gothic, extra dungeon, and Dracula assets at the bottom.
+  // Filter out individual books — keep only bookshelves.
+  ...Object.keys(dungeonLibBooks.children).filter(n => n.toLowerCase().startsWith('bookshelf')),
+  ...Object.keys(dungeonLibGothic.children),
+  ...Object.keys(dungeonLibAssets.children),
+  ...Object.keys(dungeonLibDracula.children),
 ];
-console.log('[lib] Castles_and_Forts.glb pieces: ' + Object.keys(dungeonLibCastle1.children).join(', '));
-console.log('[lib] castle.glb pieces: ' + Object.keys(dungeonLibCastle2.children).join(', '));
+console.log(`[lib] Books.glb: ${Object.keys(dungeonLibBooks.children).length} pieces`);
+
+// libB pieces have wildly inconsistent hidden parent transforms — no reliable
+// auto-normalize. Flat default scale, user tunes per-piece with +/- in editor.
+// Log first 5 books' native bbox sizes so we can pick a sensible scale.
+for (const name of Object.keys(dungeonLibBooks.children).slice(0, 5)) {
+  const m = dungeonLibBooks.children[name];
+  const bbox = new THREE.Box3().setFromObject(m);
+  const sz = bbox.getSize(new THREE.Vector3());
+  console.log(`[book] ${name}: ${sz.x.toFixed(3)} x ${sz.y.toFixed(3)} x ${sz.z.toFixed(3)} m (native)`);
+}
 console.log(`[editor] ${PIECE_PALETTE.length} pieces available, ${TEX_NAMES.length} textures available`);
 
 // One test piece in front-right of spawn to verify scale + texture + collider.
@@ -707,6 +708,206 @@ function trand() { _twrSeed = (_twrSeed * 9301 + 49297) % 233280; return _twrSee
 // everything needed to remove or serialize: { name, pos, rot, texName, mesh }.
 const placedPieces = [];
 
+// ---------- Editor lights ----------
+// Each entry: { type, pos, color, intensity, distance, flicker, pulseHz, pulseDepth,
+//               light (THREE.PointLight), marker (wireframe), flame (Sprite|null), baseIntensity }
+const placedLights = [];
+let selectedLight = null;
+const lightMarkersGroup = new THREE.Group();
+lightMarkersGroup.visible = false; // markers visible in edit mode only
+scene.add(lightMarkersGroup);
+
+// Subtle wireframe marker — findable but doesn't masquerade as a real light source.
+const _lightMarkerGeo = new THREE.IcosahedronGeometry(0.08, 0);
+function _markerMat(colorHex, selected) {
+  return new THREE.MeshBasicMaterial({
+    color: colorHex,
+    wireframe: true,
+    transparent: true,
+    opacity: selected ? 1.0 : 0.55,
+  });
+}
+
+// Procedural candle-flame texture: radial gradient white→yellow→orange→transparent.
+const _flameTexture = (() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(32, 38, 1, 32, 38, 30);
+  g.addColorStop(0.00, 'rgba(255,255,240,1)');
+  g.addColorStop(0.25, 'rgba(255,220,120,0.95)');
+  g.addColorStop(0.55, 'rgba(255,140,40,0.55)');
+  g.addColorStop(1.00, 'rgba(255,80,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
+
+function _makeFlameSprite(colorHex) {
+  const mat = new THREE.SpriteMaterial({
+    map: _flameTexture,
+    color: colorHex,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const s = new THREE.Sprite(mat);
+  s.scale.set(0.25, 0.35, 1);
+  return s;
+}
+
+function _buildThreeLight(entry) {
+  if (entry.type === 'spot') {
+    const spread = THREE.MathUtils.degToRad(entry.spreadDeg ?? 30);
+    const light = new THREE.SpotLight(entry.color, entry.intensity, entry.distance, spread, 0.4, 2);
+    const target = new THREE.Object3D();
+    const n = entry.normal || [0, -1, 0];
+    target.position.set(entry.pos[0] + n[0], entry.pos[1] + n[1], entry.pos[2] + n[2]);
+    scene.add(target);
+    light.target = target;
+    light.userData.target = target;
+    light.position.set(entry.pos[0], entry.pos[1], entry.pos[2]);
+    return light;
+  }
+  // point + candle both use PointLight; candle just adds the flame sprite.
+  const light = new THREE.PointLight(entry.color, entry.intensity, entry.distance);
+  light.position.set(entry.pos[0], entry.pos[1], entry.pos[2]);
+  return light;
+}
+
+function _disposeThreeLight(light) {
+  if (light.userData?.target) scene.remove(light.userData.target);
+  scene.remove(light);
+}
+
+function placeLight(pos, opts = {}) {
+  const entry = {
+    type:       opts.type       ?? 'point',
+    pos:        [...pos],
+    normal:     opts.normal     ?? [0, -1, 0],
+    color:      opts.color      ?? 0xffd6a0,
+    intensity:  opts.intensity  ?? 1.0,
+    distance:   opts.distance   ?? 10,
+    spreadDeg:  opts.spreadDeg  ?? 30,
+    flicker:    opts.flicker    ?? 0,
+    pulseHz:    opts.pulseHz    ?? 0,
+    pulseDepth: opts.pulseDepth ?? 0,
+  };
+  entry.light = _buildThreeLight(entry);
+  entry.baseIntensity = entry.intensity;
+  entry.marker = new THREE.Mesh(_lightMarkerGeo, _markerMat(entry.color, false));
+  entry.marker.position.set(pos[0], pos[1], pos[2]);
+  entry.marker.userData.lightEntry = entry;
+  entry.flame = null;
+  if (entry.type === 'candle') _attachFlame(entry);
+  scene.add(entry.light);
+  lightMarkersGroup.add(entry.marker);
+  placedLights.push(entry);
+  scheduleAutosave?.();
+  return entry;
+}
+
+function _attachFlame(entry) {
+  if (entry.flame) return;
+  entry.flame = _makeFlameSprite(entry.color);
+  entry.flame.position.copy(entry.light.position);
+  scene.add(entry.flame);
+}
+
+function _detachFlame(entry) {
+  if (!entry.flame) return;
+  scene.remove(entry.flame);
+  entry.flame.material.dispose();
+  entry.flame = null;
+}
+
+function applyLightProps(entry) {
+  // Swap THREE.Light implementation if the type changed (e.g. point → spot).
+  const wantSpot = entry.type === 'spot';
+  const isSpot = entry.light?.isSpotLight;
+  if (wantSpot !== !!isSpot) {
+    if (entry.light) _disposeThreeLight(entry.light);
+    entry.light = _buildThreeLight(entry);
+    scene.add(entry.light);
+  }
+  entry.light.color.setHex(entry.color);
+  entry.light.distance = entry.distance;
+  if (entry.light.isSpotLight) {
+    entry.light.angle = THREE.MathUtils.degToRad(entry.spreadDeg);
+    // Re-aim the spot at pos + normal.
+    const t = entry.light.userData.target;
+    const n = entry.normal;
+    t.position.set(entry.pos[0] + n[0], entry.pos[1] + n[1], entry.pos[2] + n[2]);
+  }
+  entry.baseIntensity = entry.intensity;
+  entry.marker.material.color.setHex(entry.color);
+  if (entry.flame) entry.flame.material.color.setHex(entry.color);
+  if (entry.type === 'candle') _attachFlame(entry);
+  else _detachFlame(entry);
+}
+
+function setSelectedLight(entry) {
+  if (selectedLight && selectedLight.marker) {
+    selectedLight.marker.material.opacity = 0.55;
+  }
+  selectedLight = entry;
+  if (entry && entry.marker) {
+    entry.marker.material.opacity = 1.0;
+  }
+  refreshLightingPanel();
+}
+
+function deleteLight(entry) {
+  const i = placedLights.indexOf(entry);
+  if (i < 0) return;
+  _disposeThreeLight(entry.light);
+  lightMarkersGroup.remove(entry.marker);
+  _detachFlame(entry);
+  placedLights.splice(i, 1);
+  if (selectedLight === entry) setSelectedLight(null);
+  scheduleAutosave?.();
+}
+
+function clearLights() {
+  for (const e of placedLights) {
+    _disposeThreeLight(e.light);
+    lightMarkersGroup.remove(e.marker);
+    _detachFlame(e);
+  }
+  placedLights.length = 0;
+  setSelectedLight(null);
+}
+
+// Per-frame flicker + pulse animation. Called from the main loop.
+const _flickerSeed = new WeakMap();
+function updateLightAnimation(now) {
+  for (const e of placedLights) {
+    let mul = 1;
+    if (e.pulseHz > 0 && e.pulseDepth > 0) {
+      const cosv = Math.cos(now * e.pulseHz * Math.PI * 2);
+      mul *= 1 - e.pulseDepth * (0.5 - 0.5 * cosv);
+    }
+    if (e.flicker > 0) {
+      let seed = _flickerSeed.get(e);
+      if (seed === undefined) { seed = Math.random() * 1000; _flickerSeed.set(e, seed); }
+      const t = now + seed;
+      const noise =
+        Math.sin(t * 17.0) * 0.5 +
+        Math.sin(t * 23.7) * 0.3 +
+        Math.sin(t * 41.3) * 0.2;
+      mul *= 1 - e.flicker * (0.5 - 0.5 * noise);
+    }
+    e.light.intensity = e.baseIntensity * mul;
+    if (e.flame) {
+      const s = 0.22 + 0.08 * mul;
+      e.flame.scale.set(s, s * 1.4, 1);
+      e.flame.material.opacity = 0.65 + 0.35 * mul;
+    }
+  }
+}
+
 function placePiece(name, pos, rot, texName, scaleMod, rotX, rotZ) {
   const palette = TEX_PALETTE[texName] || TEX_PALETTE.native;
   // Per-library default scale — Blender exports vary by source pack's units.
@@ -730,9 +931,23 @@ function placePiece(name, pos, rot, texName, scaleMod, rotX, rotZ) {
   else if (name in dungeonLibTrees.children) pieceScale = 1.0;
   else if (name in dungeonLibCastle1.children) pieceScale = 1.0;
   else if (name in dungeonLibCastle2.children) pieceScale = 1.0;
+  // Books default ~1m tall so they're usable as jumping pieces; user can
+  // scale up further per-placement with +.
+  else if (name in dungeonLibBooks.children) {
+    // Books smaller default than bookshelves so they're usable as small platforms.
+    pieceScale = name.toLowerCase().startsWith('bookshelf') ? 1.0 : 0.5;
+  }
+  else if (name in dungeonLibGothic.children) pieceScale = 1.0;
+  else if (name in dungeonLibAssets.children) pieceScale = 1.0;
+  else if (name in dungeonLibDracula.children) pieceScale = 0.5;
+  else if (name in dungeonLibDoor.children) pieceScale = 1.0;
   // Per-piece overrides for outliers (a single Blender artist's mis-scale).
   const PIECE_OVERRIDES = { Cube031: 8 };
   if (PIECE_OVERRIDES[name]) pieceScale *= PIECE_OVERRIDES[name];
+  // Only Assets.glb has artist-intended non-uniform scale that we need to
+  // preserve (otherwise floor-tiles in there get smooshed). Other packs use
+  // pure setScalar so libB's mixed pre-baked scales don't go giant.
+  const preserveNonUniformScale = name in dungeonLibAssets.children;
   const opts = {
     scale: pieceScale * (scaleMod || 1),
     alignBottom: true,
@@ -743,6 +958,7 @@ function placePiece(name, pos, rot, texName, scaleMod, rotX, rotZ) {
     rotationY: rot,
     rotationX: rotX || 0,
     rotationZ: rotZ || 0,
+    preserveNonUniformScale,
   };
   if (palette.useNative) {
     opts.useNativeTextures = true;
@@ -761,6 +977,7 @@ function placePiece(name, pos, rot, texName, scaleMod, rotX, rotZ) {
     mesh,
   };
   placedPieces.push(entry);
+  scheduleAutosave?.();
   return entry;
 }
 
@@ -1161,17 +1378,16 @@ const LAND_AIRTIME_MIN = 0.15;     // air time required to play the land clip
 let airTime = 0;
 function updateAnimState(dt) {
   const moving = moveDir.lengthSq() > 0.01;
-  // "Grounded with positive vy" = mid-jump graze of a platform top.
-  // Treat as airborne so we don't briefly flip to run and then re-trigger
-  // the jump animation when we lift off again.
-  if (grounded && vy <= 0) {
+  // Standing on a moving platform counts as grounded for animation — Rapier's
+  // grounded flag flickers on kinematic surfaces and would constantly retrigger
+  // the fall animation while riding.
+  const stableGrounded = grounded || !!_carryEntry;
+  if (stableGrounded && vy <= 0) {
     airTime = 0;
-    // Land animation removed — straight to idle / walk / run on touchdown.
-    // Walk vs run picked by Shift held (matches movement-speed code in step()).
     const isWalking = keys.has('ShiftLeft') || keys.has('ShiftRight');
     setAnimState(moving ? (isWalking ? 'walk' : 'run') : 'idle');
   } else {
-    if (!grounded) airTime += dt;
+    if (!stableGrounded) airTime += dt;
     if (airTime > AIR_THRESHOLD) {
       if (vy > 0 && animState !== 'jump') setAnimState('jump');
       else if (vy <= 0 && animState !== 'fall') setAnimState('fall');
@@ -1191,8 +1407,13 @@ const playerCollider = world.createCollider(
 
 const controller = world.createCharacterController(0.01);
 controller.enableSnapToGround(0.4);
-controller.setMaxSlopeClimbAngle(45 * Math.PI / 180);
-controller.setMinSlopeSlideAngle(30 * Math.PI / 180);
+// 70° slope cap — PSX "stairs" are usually one steep inclined plane, not
+// block steps. 70° lets ramp-shaped stair meshes be climbable as slopes.
+controller.setMaxSlopeClimbAngle(70 * Math.PI / 180);
+controller.setMinSlopeSlideAngle(75 * Math.PI / 180);
+// Modest autostep for genuinely block-shaped low obstacles. Most stair
+// climbing comes from the slope cap above, not this.
+controller.enableAutostep(0.5, 0.05, true);
 
 // ---------- Audio ----------
 // Browsers block autoplay until a user gesture; the canvas-click that
@@ -1282,8 +1503,13 @@ canvas.addEventListener('click', () => {
 canvas.addEventListener('mousedown', e => {
   if (!editState.active) return;
   if (document.pointerLockElement !== canvas) return;
-  if (e.button === 0) tryPlacePiece();
-  else if (e.button === 2) tryDeletePiece();
+  if (editState.lightMode) {
+    if (e.button === 0) tryPlaceOrSelectLight();
+    else if (e.button === 2) tryDeleteLightAt();
+  } else {
+    if (e.button === 0) tryPlacePiece();
+    else if (e.button === 2) tryDeletePiece();
+  }
 });
 addEventListener('mousemove', e => {
   if (document.pointerLockElement !== canvas) return;
@@ -1387,6 +1613,42 @@ const moveDir = new THREE.Vector3();
 const camForward = new THREE.Vector3();
 const camRight = new THREE.Vector3();
 
+// Carrying: the player rides whichever animated piece is under their feet.
+// Detection MUST happen before updateAnimatedPieces moves meshes — otherwise
+// Snapshot which animated entry the player is on, captured once per frame at
+// the START of updateAnimatedPieces (before meshes move for this frame).
+// step() reads the entry's _frameDelta after the per-piece math has filled it in.
+let _carryEntry = null;
+function snapshotCarryEntry() {
+  // Rapier raycast against the actual physics colliders — hits the convex
+  // hull exactly (not the bbox). Ray starts 0.01m BELOW the player capsule's
+  // bottom (so it doesn't immediately hit the player itself with solid=true)
+  // and casts down 0.6m to find any platform underneath.
+  const t = playerBody.translation();
+  const ray = new RAPIER.Ray(
+    { x: t.x, y: t.y - PLAYER_TOTAL_HALF - 0.01, z: t.z },
+    { x: 0, y: -1, z: 0 },
+  );
+  const hit = world.castRay(ray, 0.6, true);
+  if (!hit) { _carryEntry = null; return; }
+  const hitCollider = hit.collider;
+  for (const e of placedPieces) {
+    if (!e.animate) continue;
+    const bodies = e.mesh.userData.bodies;
+    if (!bodies) continue;
+    for (const b of bodies) {
+      const n = b.numColliders();
+      for (let i = 0; i < n; i++) {
+        if (b.collider(i) === hitCollider) { _carryEntry = e; return; }
+      }
+    }
+  }
+  _carryEntry = null;
+}
+function getCarryDelta() {
+  return (_carryEntry && _carryEntry._frameDelta) || null;
+}
+
 function step(dt) {
   camForward.set(-Math.sin(camYaw), 0, -Math.cos(camYaw));
   camRight.set(Math.cos(camYaw), 0, -Math.sin(camYaw));
@@ -1427,13 +1689,14 @@ function step(dt) {
   vy -= GRAVITY * dt;
 
   // Horizontal velocity: instant on ground, lerp toward input in air.
-  // Shift held in play mode = walk (precision). Edit mode uses Shift for fly-down,
-  // but step() doesn't run in edit mode so no conflict.
+  // "On a moving platform" counts as grounded for input — Rapier's grounded
+  // detection flickers on kinematic surfaces, which would strand the player.
   const isWalking = keys.has('ShiftLeft') || keys.has('ShiftRight');
   const speedNow = isWalking ? MOVE_SPEED * WALK_FACTOR : MOVE_SPEED;
   const targetVX = moveDir.x * speedNow;
   const targetVZ = moveDir.z * speedNow;
-  if (grounded) {
+  const onMovingPlatform = !!_carryEntry;
+  if (grounded || onMovingPlatform) {
     velX = targetVX;
     velZ = targetVZ;
   } else {
@@ -1451,6 +1714,14 @@ function step(dt) {
     }
   }
 
+  // Carry: get this-frame's platform delta (snapshotted before mesh moves).
+  const carry = getCarryDelta();
+
+  // Autostep disabled while on a kinematic platform — it causes visible
+  // bobbing as the controller "steps over" the per-frame Y change.
+  if (_carryEntry) controller.disableAutostep();
+  else controller.enableAutostep(0.5, 0.05, true);
+
   // Snap-to-ground only when descending/stationary. During upward motion,
   // snap can yank the capsule down onto a platform top mid-jump → visible skip.
   if (vy > 0) controller.disableSnapToGround();
@@ -1466,11 +1737,48 @@ function step(dt) {
   if (grounded && vy < 0) vy = 0;
 
   const t = playerBody.translation();
-  playerBody.setNextKinematicTranslation({
-    x: t.x + corrected.x,
-    y: t.y + corrected.y,
-    z: t.z + corrected.z,
-  });
+  // On a moving platform AND not jumping: fully bypass the controller and
+  // ride the platform's per-frame delta directly (X, Y, Z). The controller
+  // sneaks in small non-zero corrections (incl. snap-to-ground bobbing) that
+  // accumulate into drift on horizontal sliders and bobbing on descents.
+  // Trade-off: walls along the platform won't block horizontal movement.
+  // When jumping (vy > 0), use the standard path so the jump arc is clean.
+  const onPlatform = _carryEntry && vy <= 0;
+  let targetX, targetY, targetZ;
+  if (onPlatform) {
+    // Snap feet exactly to the platform's top each frame. This fixes both
+    // "floating above the surface" (when bypass kicks in mid-fall) and
+    // "can't jump" (controller sees player flush with surface → grounded=true).
+    const e = _carryEntry;
+    const off = e._bboxCenterOffset || { x: 0, y: 0, z: 0 };
+    const lo = e._lastOffset || { x: 0, y: 0, z: 0 };
+    const halfH = e._bboxHalfExtents ? e._bboxHalfExtents.y : 0;
+    const platformTop = e.pos[1] + off.y + lo.y + halfH;
+    targetX = t.x + velX * dt + windX + (carry ? carry.x : 0);
+    targetY = platformTop + PLAYER_TOTAL_HALF;
+    targetZ = t.z + velZ * dt + windZ + (carry ? carry.z : 0);
+    // Rotation carry: if the platform spins around Y this frame, rotate the
+    // player's position around the platform's center by the same delta. Also
+    // rotate the player's facing so they don't visually slip on the surface.
+    // X/Z rotations (flip / pendulum) would tip the player over — skip those.
+    if (e._frameAngleDelta && e._rotationAxis === 'y') {
+      const dA = e._frameAngleDelta;
+      const cx = e.pos[0] + off.x + lo.x;
+      const cz = e.pos[2] + off.z + lo.z;
+      const px = targetX - cx;
+      const pz = targetZ - cz;
+      const cd = Math.cos(dA), sd = Math.sin(dA);
+      targetX = cx + px * cd + pz * sd;
+      targetZ = cz + -px * sd + pz * cd;
+      knightYaw += dA;
+    }
+    if (vy < 0) vy = 0; // riding = grounded equivalent
+  } else {
+    targetX = t.x + corrected.x;
+    targetY = t.y + corrected.y + (carry && carry.y > 0 ? carry.y : 0);
+    targetZ = t.z + corrected.z;
+  }
+  playerBody.setNextKinematicTranslation({ x: targetX, y: targetY, z: targetZ });
 
   world.step();
 
@@ -1644,6 +1952,7 @@ const editState = {
   menuOpen: false,
   freePlace: false,      // place at fixed distance in front of camera (no surface snap)
   freePlaceDist: 4,      // meters in front of camera when freePlace is on
+  lightMode: false,      // when true, click places lights instead of pieces
 };
 let lastPlacedEntry = null; // most recent placement; nudge keys (IJKLUO) move this
 const editCam = {
@@ -1659,6 +1968,159 @@ const edTexEl = document.getElementById('ed-tex');
 const edRotEl = document.getElementById('ed-rot');
 const edScaleEl = document.getElementById('ed-scale');
 const edSnapEl = document.getElementById('ed-snap');
+
+// ---------- Admin gate ----------
+// Editor (E key, Ctrl+S, drag-drop level loading) is locked behind admin mode
+// so visitors arriving via the jam portal can't accidentally edit the level.
+// Press Enter, type "adminmode", press Enter again. Persists in localStorage.
+const ADMIN_KEY = 'jammy-admin';
+const ADMIN_CODE = 'adminmode';
+// Auto-grant admin to any browser that already has a saved layout — that's
+// the level creator, not a portal visitor. Visitors arrive with empty
+// localStorage and have to type the code to claim admin.
+let isAdmin = localStorage.getItem(ADMIN_KEY) === '1'
+              || localStorage.getItem('jammy-tower-layout-v1') !== null;
+if (isAdmin) localStorage.setItem(ADMIN_KEY, '1');
+const adminPromptEl = document.getElementById('admin-prompt');
+const adminInputEl = document.getElementById('admin-input');
+
+function openAdminPrompt() {
+  adminPromptEl.classList.remove('hidden');
+  adminInputEl.value = '';
+  adminInputEl.focus();
+}
+function closeAdminPrompt() {
+  adminPromptEl.classList.add('hidden');
+  adminInputEl.blur();
+}
+adminInputEl.addEventListener('keydown', e => {
+  e.stopPropagation(); // keep game keys from firing while typing
+  if (e.code === 'Enter') {
+    if (adminInputEl.value === ADMIN_CODE) {
+      isAdmin = true;
+      localStorage.setItem(ADMIN_KEY, '1');
+      console.log('[admin] unlocked — E now toggles editor, Ctrl+S saves');
+    }
+    closeAdminPrompt();
+    e.preventDefault();
+  } else if (e.code === 'Escape') {
+    closeAdminPrompt();
+    e.preventDefault();
+  }
+});
+
+// ---------- Lighting panel UI ----------
+const lightingPanelEl = document.getElementById('lighting-panel');
+const lpTypeEl       = document.getElementById('lp-type');
+const lpColorsEl     = document.getElementById('lp-colors');
+const lpIntensityEl  = document.getElementById('lp-intensity');
+const lpDistanceEl   = document.getElementById('lp-distance');
+const lpFlickerEl    = document.getElementById('lp-flicker');
+const lpPulseHzEl    = document.getElementById('lp-pulseHz');
+const lpPulseDepthEl = document.getElementById('lp-pulseDepth');
+const lpSpreadEl     = document.getElementById('lp-spread');
+const lpSpreadRowEl  = document.getElementById('lp-spread-row');
+const lpIntensityValEl  = document.getElementById('lp-intensity-val');
+const lpDistanceValEl   = document.getElementById('lp-distance-val');
+const lpFlickerValEl    = document.getElementById('lp-flicker-val');
+const lpPulseHzValEl    = document.getElementById('lp-pulseHz-val');
+const lpPulseDepthValEl = document.getElementById('lp-pulseDepth-val');
+const lpSpreadValEl     = document.getElementById('lp-spread-val');
+
+const COLOR_PRESETS = [
+  ['warm white',  0xffd6a0],
+  ['candle',      0xffaa55],
+  ['torch',       0xff7733],
+  ['amber',       0xffaa44],
+  ['blood red',   0xaa1111],
+  ['red',         0xff4444],
+  ['bright yellow', 0xffff00],
+  ['soft yellow', 0xffee88],
+  ['white',       0xffffff],
+  ['cool white',  0xddeeff],
+  ['blue',        0x4477ff],
+  ['cyan',        0x66ffff],
+  ['ghost green', 0x88ff99],
+  ['magic purple', 0xaa66ff],
+  ['hot pink',    0xff44cc],
+];
+
+// Build color-swatch buttons once.
+for (const [name, hex] of COLOR_PRESETS) {
+  const sw = document.createElement('div');
+  sw.className = 'swatch';
+  sw.title = name;
+  sw.style.background = '#' + hex.toString(16).padStart(6, '0');
+  sw.dataset.color = String(hex);
+  sw.addEventListener('click', () => {
+    if (!selectedLight) return;
+    selectedLight.color = hex;
+    applyLightProps(selectedLight);
+    refreshLightingPanel();
+    scheduleAutosave?.();
+  });
+  lpColorsEl.appendChild(sw);
+}
+
+function _bindSlider(el, valEl, prop, fmt) {
+  el.addEventListener('input', () => {
+    if (!selectedLight) return;
+    selectedLight[prop] = parseFloat(el.value);
+    applyLightProps(selectedLight);
+    if (valEl) valEl.textContent = fmt(selectedLight[prop]);
+    scheduleAutosave?.();
+  });
+}
+_bindSlider(lpIntensityEl,  lpIntensityValEl,  'intensity',  v => v.toFixed(2));
+_bindSlider(lpDistanceEl,   lpDistanceValEl,   'distance',   v => v.toFixed(1));
+_bindSlider(lpFlickerEl,    lpFlickerValEl,    'flicker',    v => v.toFixed(2));
+_bindSlider(lpPulseHzEl,    lpPulseHzValEl,    'pulseHz',    v => v.toFixed(2));
+_bindSlider(lpPulseDepthEl, lpPulseDepthValEl, 'pulseDepth', v => v.toFixed(2));
+_bindSlider(lpSpreadEl,     lpSpreadValEl,     'spreadDeg',  v => v.toFixed(0) + '°');
+
+lpTypeEl.addEventListener('change', () => {
+  if (!selectedLight) return;
+  selectedLight.type = lpTypeEl.value;
+  // Candle preset = nudge flicker up if user hasn't set one.
+  if (selectedLight.type === 'candle' && selectedLight.flicker === 0) {
+    selectedLight.flicker = 0.45;
+  }
+  applyLightProps(selectedLight);
+  refreshLightingPanel();
+  scheduleAutosave?.();
+});
+
+function refreshLightingPanel() {
+  const show = editState.active && editState.lightMode;
+  lightingPanelEl.classList.toggle('hidden', !show);
+  if (!show || !selectedLight) {
+    // Disable controls when nothing selected (still visible so user knows where it is).
+    [lpTypeEl, lpIntensityEl, lpDistanceEl, lpFlickerEl, lpPulseHzEl, lpPulseDepthEl]
+      .forEach(el => { if (el) el.disabled = !show ? false : true; });
+    return;
+  }
+  [lpTypeEl, lpIntensityEl, lpDistanceEl, lpFlickerEl, lpPulseHzEl, lpPulseDepthEl]
+    .forEach(el => { el.disabled = false; });
+  lpTypeEl.value         = selectedLight.type;
+  lpIntensityEl.value    = selectedLight.intensity;
+  lpDistanceEl.value     = selectedLight.distance;
+  lpFlickerEl.value      = selectedLight.flicker;
+  lpPulseHzEl.value      = selectedLight.pulseHz;
+  lpPulseDepthEl.value   = selectedLight.pulseDepth;
+  lpSpreadEl.value       = selectedLight.spreadDeg;
+  lpIntensityValEl.textContent  = selectedLight.intensity.toFixed(2);
+  lpDistanceValEl.textContent   = selectedLight.distance.toFixed(1);
+  lpFlickerValEl.textContent    = selectedLight.flicker.toFixed(2);
+  lpPulseHzValEl.textContent    = selectedLight.pulseHz.toFixed(2);
+  lpPulseDepthValEl.textContent = selectedLight.pulseDepth.toFixed(2);
+  lpSpreadValEl.textContent     = selectedLight.spreadDeg.toFixed(0) + '°';
+  // Spread row only matters for spot lights.
+  lpSpreadRowEl.style.display = selectedLight.type === 'spot' ? '' : 'none';
+  // Highlight the active color swatch.
+  for (const sw of lpColorsEl.children) {
+    sw.classList.toggle('active', Number(sw.dataset.color) === selectedLight.color);
+  }
+}
 
 // Off-screen renderer for menu thumbnails. Separate WebGL context so it
 // doesn't interfere with the main canvas. Each piece gets rendered once
@@ -1729,7 +2191,9 @@ console.log(`[editor] generated ${_menuItems.length} menu thumbnails in ${(perfo
 thumbRenderer.dispose();
 
 function refreshEditorHud() {
-  edPieceEl.textContent = `${PIECE_PALETTE[editState.pieceIdx]} (${editState.pieceIdx + 1}/${PIECE_PALETTE.length})`;
+  edPieceEl.textContent = editState.lightMode
+    ? `*** LIGHT MODE *** click=place light, right-click=delete (${placedLights.length} placed)`
+    : `${PIECE_PALETTE[editState.pieceIdx]} (${editState.pieceIdx + 1}/${PIECE_PALETTE.length})`;
   edTexEl.textContent = `${TEX_NAMES[editState.texIdx]} (${editState.texIdx + 1}/${TEX_NAMES.length})`;
   edRotEl.textContent = `Y${editState.rotation} X${editState.rotationX} Z${editState.rotationZ}`;
   edScaleEl.textContent = editState.scaleMod.toFixed(2);
@@ -1741,6 +2205,7 @@ function refreshEditorHud() {
 
 function toggleEditMode() {
   editState.active = !editState.active;
+  lightMarkersGroup.visible = editState.active;
   if (editState.active) {
     // Snap editor camera to where the play camera was looking
     editCam.pos.copy(camera.position);
@@ -1755,6 +2220,9 @@ function toggleEditMode() {
     knight.root.visible = true;
     editorHudEl.classList.add('hidden');
     crosshairEl.classList.add('hidden');
+    editState.lightMode = false;
+    setSelectedLight(null);
+    refreshLightingPanel();
   }
 }
 
@@ -1812,21 +2280,107 @@ function tryPlacePiece() {
   );
 }
 
-// Move the last-placed entry by a delta. Updates mesh, position record, and
-// rebuilds the trimesh collider at the new world position so collision matches.
-function nudgeLastPlaced(dx, dy, dz) {
-  if (!lastPlacedEntry) return;
-  const e = lastPlacedEntry;
-  e.pos[0] += dx; e.pos[1] += dy; e.pos[2] += dz;
-  e.mesh.position.x += dx;
-  e.mesh.position.y += dy;
-  e.mesh.position.z += dz;
-  e.mesh.updateMatrixWorld(true);
-  // Rebuild colliders at new position.
-  const oldBodies = e.mesh.userData.bodies || [];
+function tryPlaceOrSelectLight() {
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera({ x: 0, y: 0 }, camera);
+  const markerHits = ray.intersectObjects(lightMarkersGroup.children, false);
+  if (markerHits.length) {
+    const entry = markerHits[0].object.userData.lightEntry;
+    if (entry) { setSelectedLight(entry); return; }
+  }
+  let pos, normal;
+  if (editState.freePlace) {
+    pos = ray.ray.origin.clone().addScaledVector(ray.ray.direction, editState.freePlaceDist);
+    normal = ray.ray.direction.clone().negate();
+  } else {
+    const hits = ray.intersectObjects(collidables, true);
+    if (!hits.length) return;
+    const n = hits[0].face?.normal?.clone() || new THREE.Vector3(0, 1, 0);
+    n.transformDirection(hits[0].object.matrixWorld).normalize();
+    pos = hits[0].point.clone().addScaledVector(n, 0.15);
+    normal = n;
+  }
+  const seed = selectedLight || { type: 'point', color: 0xffd6a0, intensity: 1.0, distance: 10, flicker: 0, pulseHz: 0, pulseDepth: 0, spreadDeg: 30 };
+  const entry = placeLight([pos.x, pos.y, pos.z], {
+    type: seed.type, color: seed.color, intensity: seed.intensity,
+    distance: seed.distance, flicker: seed.flicker, pulseHz: seed.pulseHz, pulseDepth: seed.pulseDepth,
+    spreadDeg: seed.spreadDeg, normal: [normal.x, normal.y, normal.z],
+  });
+  setSelectedLight(entry);
+}
+
+function tryDeleteLightAt() {
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera({ x: 0, y: 0 }, camera);
+  const hits = ray.intersectObjects(lightMarkersGroup.children, false);
+  if (!hits.length) return;
+  const entry = hits[0].object.userData.lightEntry;
+  if (entry) deleteLight(entry);
+}
+
+// Build (or rebuild) physics bodies for a placed entry.
+// Fixed: per-submesh trimesh in WORLD coords, body at origin. Faithful collision.
+// Kinematic: a single CUBOID collider sized to the mesh's bounding box, sized
+// to the bbox center. Trimesh on kinematic bodies causes the character
+// controller to hitch as edges slide under the capsule — cuboid is smooth.
+// Trade-off: collider is approximate for non-cuboid shapes (fine for moving
+// platforms; the visual mesh stays accurate either way).
+function _buildBodies(entry, kinematic) {
+  const oldBodies = entry.mesh.userData.bodies || [];
   for (const b of oldBodies) world.removeRigidBody(b);
-  e.mesh.userData.bodies = [];
-  e.mesh.traverse(obj => {
+  entry.mesh.userData.bodies = [];
+
+  if (kinematic) {
+    entry.mesh.updateMatrixWorld(true);
+    const bbox = new THREE.Box3().setFromObject(entry.mesh);
+    const size = bbox.getSize(new THREE.Vector3());
+    const center = bbox.getCenter(new THREE.Vector3());
+    entry._bboxCenterOffset = {
+      x: center.x - entry.pos[0],
+      y: center.y - entry.pos[1],
+      z: center.z - entry.pos[2],
+    };
+    const hx = Math.max(0.01, size.x / 2);
+    const hy = Math.max(0.01, size.y / 2);
+    const hz = Math.max(0.01, size.z / 2);
+    entry._bboxHalfExtents = { x: hx, y: hy, z: hz };
+    // Collect all submesh vertices in body-local space (relative to bbox center).
+    // Convex hull gives a much tighter fit than the bbox cuboid — no invisible
+    // edges hanging off the actual visual shape (a cylinder won't have square
+    // corners, a chair won't have a coffin-shaped collision box, etc).
+    const verts = [];
+    entry.mesh.traverse(obj => {
+      if (!obj.isMesh) return;
+      const posAttr = obj.geometry.attributes.position;
+      if (!posAttr) return;
+      obj.updateMatrixWorld(true);
+      for (let i = 0; i < posAttr.count; i++) {
+        _vTmp.fromBufferAttribute(posAttr, i);
+        _vTmp.applyMatrix4(obj.matrixWorld);
+        verts.push(_vTmp.x - center.x, _vTmp.y - center.y, _vTmp.z - center.z);
+      }
+    });
+    const desc = RAPIER.RigidBodyDesc.kinematicPositionBased()
+      .setTranslation(center.x, center.y, center.z);
+    const body = world.createRigidBody(desc);
+    let collider = null;
+    if (verts.length >= 12) {
+      // ColliderDesc.convexHull returns null if the hull can't be computed
+      // (e.g. all verts collinear). Fall back to cuboid in that case.
+      collider = RAPIER.ColliderDesc.convexHull(new Float32Array(verts));
+    }
+    if (collider) {
+      world.createCollider(collider, body);
+    } else {
+      // Fallback when the convex hull can't be computed (collinear verts, etc).
+      world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz), body);
+    }
+    entry.mesh.userData.bodies.push(body);
+    return;
+  }
+
+  // Fixed: trimesh per submesh as before.
+  entry.mesh.traverse(obj => {
     if (!obj.isMesh) return;
     const geo = obj.geometry;
     const posAttr = geo.attributes.position;
@@ -1848,8 +2402,142 @@ function nudgeLastPlaced(dx, dy, dz) {
     }
     const body = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
     world.createCollider(RAPIER.ColliderDesc.trimesh(verts, indices), body);
-    e.mesh.userData.bodies.push(body);
+    entry.mesh.userData.bodies.push(body);
   });
+}
+
+function nudgeLastPlaced(dx, dy, dz) {
+  if (!lastPlacedEntry) return;
+  const e = lastPlacedEntry;
+  e.pos[0] += dx; e.pos[1] += dy; e.pos[2] += dz;
+  e.mesh.position.x += dx;
+  e.mesh.position.y += dy;
+  e.mesh.position.z += dz;
+  e.mesh.updateMatrixWorld(true);
+  _buildBodies(e, !!e.animate);
+  scheduleAutosave?.();
+}
+
+// Animation presets: each is a recipe the per-frame loop dispatches on.
+// `osc` = sin-based, returns to start. `loop` = linear, continuous.
+const ANIM_PRESETS = {
+  lift:    { kind: 'translate', axis: 'y', amp: 2,            period: 3 }, // up/down
+  slide:   { kind: 'translate', axis: 'x', amp: 2,            period: 3 }, // side to side
+  orbit:   { kind: 'orbit',                radius: 2,         period: 4 }, // X-Z circle
+  flip:    { kind: 'rotate',    axis: 'x', mode: 'loop',      period: 3 }, // end over end
+  spin:    { kind: 'rotate',    axis: 'y', mode: 'loop',      period: 4 }, // turntable
+  swing:   { kind: 'rotate',    axis: 'z', mode: 'osc', amp: Math.PI / 3, period: 2 }, // pendulum
+  pulse:   { kind: 'translate', axis: 'y', amp: 0.5,          period: 1 }, // fast bob
+  // Tall one-way lift: piece sits at base, rises to base+amp, lowers back.
+  // Smooth ease (1-cos)/2 so the lift starts/stops gently. 25m / 15s period.
+  talllift: { kind: 'lift_tall', amp: 25, period: 15 },
+};
+
+function toggleElevator(entry, presetKey = 'lift') {
+  // Re-pressing the same preset on an animated piece turns it OFF.
+  if (entry.animate && entry.animate.preset === presetKey) {
+    entry.animate = null;
+    entry.mesh.position.set(entry.pos[0], entry.pos[1], entry.pos[2]);
+    if (entry.baseQuat) entry.mesh.quaternion.copy(entry.baseQuat);
+    entry.mesh.updateMatrixWorld(true);
+    _buildBodies(entry, false);
+    console.log(`[anim] disabled on ${entry.name}`);
+    scheduleAutosave?.();
+    return;
+  }
+  // First time turning on (no current animation): snapshot rest rotation,
+  // rebuild bodies as kinematic so we can move/rotate them.
+  if (!entry.animate) {
+    entry.baseQuat = entry.mesh.quaternion.clone();
+    _buildBodies(entry, true);
+  }
+  entry.animate = { preset: presetKey, ...ANIM_PRESETS[presetKey], startT: performance.now() / 1000 };
+  console.log(`[anim] ${presetKey} on ${entry.name}`);
+  scheduleAutosave?.();
+}
+
+// Per-frame: drive position + rotation of each animated piece + its body.
+const _animQuat = new THREE.Quaternion();
+const _animAxis = new THREE.Vector3();
+function updateAnimatedPieces(now) {
+  // Snapshot which animated entry the player is on BEFORE we move meshes.
+  // After this point meshes are at new positions; raycast would miss.
+  snapshotCarryEntry();
+  for (const e of placedPieces) {
+    if (!e.animate) continue;
+    const a = e.animate;
+    const t = now - a.startT;
+    let dx = 0, dy = 0, dz = 0;
+    let rotApplied = false;
+    _animQuat.identity();
+
+    if (a.kind === 'translate') {
+      const v = Math.sin(t / a.period * Math.PI * 2) * a.amp;
+      if (a.axis === 'x') dx = v;
+      else if (a.axis === 'z') dz = v;
+      else dy = v;
+    } else if (a.kind === 'lift_tall') {
+      // (1 - cos)/2 — eases up from 0 → amp → 0 (positive-only motion).
+      dy = (1 - Math.cos(t / a.period * Math.PI * 2)) / 2 * a.amp;
+    } else if (a.kind === 'orbit') {
+      const phase = t / a.period * Math.PI * 2;
+      dx = Math.sin(phase) * a.radius;
+      dz = Math.cos(phase) * a.radius - a.radius; // start from rest pos, orbit around it
+    } else if (a.kind === 'rotate') {
+      const angle = a.mode === 'loop'
+        ? (t / a.period) * Math.PI * 2
+        : Math.sin(t / a.period * Math.PI * 2) * a.amp;
+      _animAxis.set(a.axis === 'x' ? 1 : 0, a.axis === 'y' ? 1 : 0, a.axis === 'z' ? 1 : 0);
+      _animQuat.setFromAxisAngle(_animAxis, angle);
+      rotApplied = true;
+      // Track per-frame angle delta so step() can carry the player rotationally.
+      if (e._lastAngle === undefined) e._lastAngle = 0;
+      e._frameAngleDelta = angle - e._lastAngle;
+      e._lastAngle = angle;
+      e._rotationAxis = a.axis;
+    } else {
+      e._frameAngleDelta = 0;
+    }
+
+    // Track this-frame translation delta so the player can be carried.
+    if (!e._lastOffset) e._lastOffset = { x: 0, y: 0, z: 0 };
+    e._frameDelta = {
+      x: dx - e._lastOffset.x,
+      y: dy - e._lastOffset.y,
+      z: dz - e._lastOffset.z,
+    };
+    e._lastOffset.x = dx; e._lastOffset.y = dy; e._lastOffset.z = dz;
+
+    e.mesh.position.set(e.pos[0] + dx, e.pos[1] + dy, e.pos[2] + dz);
+    if (rotApplied && e.baseQuat) {
+      e.mesh.quaternion.copy(_animQuat).multiply(e.baseQuat);
+    }
+    // Body position = bbox center (captured at build time) + animation offset.
+    const off = e._bboxCenterOffset || { x: 0, y: 0, z: 0 };
+    for (const b of (e.mesh.userData.bodies || [])) {
+      b.setNextKinematicTranslation({
+        x: e.pos[0] + off.x + dx,
+        y: e.pos[1] + off.y + dy,
+        z: e.pos[2] + off.z + dz,
+      });
+      if (rotApplied) b.setNextKinematicRotation({ x: _animQuat.x, y: _animQuat.y, z: _animQuat.z, w: _animQuat.w });
+    }
+  }
+}
+
+// Crosshair raycast → find a placed piece, walk up to its registered entry.
+function pickPieceAtCrosshair() {
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera({ x: 0, y: 0 }, camera);
+  const hits = ray.intersectObjects(collidables, true);
+  if (!hits.length) return null;
+  let target = hits[0].object;
+  while (target) {
+    const found = placedPieces.find(p => p.mesh === target);
+    if (found) return found;
+    target = target.parent;
+  }
+  return null;
 }
 
 function tryDeletePiece() {
@@ -1873,39 +2561,173 @@ function tryDeletePiece() {
   for (const b of bodies) world.removeRigidBody(b);
   const pidx = placedPieces.indexOf(entry);
   if (pidx >= 0) placedPieces.splice(pidx, 1);
+  scheduleAutosave?.();
 }
 
-function saveLayout() {
-  const data = placedPieces.map(p => ({
-    name: p.name,
-    pos: p.pos,
-    rot: p.rot,
-    rotX: p.rotX,
-    rotZ: p.rotZ,
-    texName: p.texName,
-    scaleMod: p.scaleMod,
-  }));
-  localStorage.setItem(SAVED_LAYOUT_KEY, JSON.stringify(data));
-  console.log(`[editor] saved ${data.length} platforms to localStorage`);
-  console.log('[editor] copy this JSON to bake into game.js:');
-  console.log(JSON.stringify(data, null, 2));
+function serializeLayout() {
+  return {
+    pieces: placedPieces.map(p => ({
+      name: p.name,
+      pos: p.pos,
+      rot: p.rot,
+      rotX: p.rotX,
+      rotZ: p.rotZ,
+      texName: p.texName,
+      scaleMod: p.scaleMod,
+      animate: p.animate ? { axis: p.animate.axis, amp: p.animate.amp, period: p.animate.period } : null,
+    })),
+    lights: placedLights.map(l => ({
+      type: l.type,
+      pos: l.pos,
+      normal: l.normal,
+      color: l.color,
+      intensity: l.intensity,
+      distance: l.distance,
+      spreadDeg: l.spreadDeg,
+      flicker: l.flicker,
+      pulseHz: l.pulseHz,
+      pulseDepth: l.pulseDepth,
+    })),
+  };
 }
+
+function saveLayout({ download = true } = {}) {
+  const data = serializeLayout();
+  localStorage.setItem(SAVED_LAYOUT_KEY, JSON.stringify(data));
+  if (download) {
+    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `level-${ts}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    console.log(`[editor] saved ${data.pieces.length} pieces, ${data.lights.length} lights (localStorage + ${a.download})`);
+  } else {
+    console.log(`[autosave] ${data.pieces.length} pieces, ${data.lights.length} lights → localStorage`);
+  }
+}
+
+// Debounced autosave so reloads can never lose work. Called after every
+// mutation (place/delete/nudge/light-edit). Writes localStorage only — no
+// download — so it's silent and cheap.
+let _autosaveTimer = null;
+function scheduleAutosave() {
+  if (!isAdmin) return;
+  if (_autosaveTimer) clearTimeout(_autosaveTimer);
+  _autosaveTimer = setTimeout(() => {
+    _autosaveTimer = null;
+    saveLayout({ download: false });
+  }, 800);
+}
+
+function clearPlaced() {
+  for (const p of placedPieces) {
+    if (!p.mesh) continue;
+    scene.remove(p.mesh);
+    const cidx = collidables.indexOf(p.mesh);
+    if (cidx >= 0) collidables.splice(cidx, 1);
+    const bodies = p.mesh.userData.bodies || (p.mesh.userData.body ? [p.mesh.userData.body] : []);
+    for (const b of bodies) world.removeRigidBody(b);
+  }
+  placedPieces.length = 0;
+  clearLights();
+}
+
+function loadLayout(data) {
+  clearPlaced();
+  // Old format: bare array of pieces. New: { pieces, lights }.
+  const pieces = Array.isArray(data) ? data : (data.pieces || []);
+  const lights = Array.isArray(data) ? [] : (data.lights || []);
+  for (const p of pieces) {
+    const placed = placePiece(p.name, p.pos, p.rot, p.texName, p.scaleMod, p.rotX, p.rotZ);
+    if (p.animate && placed) {
+      placed.animate = { ...p.animate, startT: performance.now() / 1000 };
+      _buildBodies(placed, true);
+    }
+  }
+  for (const l of lights) {
+    placeLight(l.pos, {
+      type: l.type, normal: l.normal, color: l.color, intensity: l.intensity,
+      distance: l.distance, spreadDeg: l.spreadDeg,
+      flicker: l.flicker, pulseHz: l.pulseHz, pulseDepth: l.pulseDepth,
+    });
+  }
+  console.log(`[layout] loaded ${pieces.length} pieces, ${lights.length} lights`);
+}
+
+// Auto-load on boot from localStorage so reopening the page restores work.
+const _bootSaved = localStorage.getItem(SAVED_LAYOUT_KEY);
+if (_bootSaved) {
+  try { loadLayout(JSON.parse(_bootSaved)); }
+  catch (err) { console.warn('[layout] failed to auto-load saved layout:', err); }
+}
+
+// Drag-and-drop a level JSON onto the page to load it (admin-only; replaces current).
+addEventListener('dragover', e => { e.preventDefault(); });
+addEventListener('drop', async e => {
+  e.preventDefault();
+  if (!isAdmin) return;
+  const file = e.dataTransfer?.files?.[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    loadLayout(data);
+    localStorage.setItem(SAVED_LAYOUT_KEY, JSON.stringify(data));
+    console.log(`[layout] loaded from ${file.name}`);
+  } catch (err) { console.warn('[layout] drop load failed:', err); }
+});
 
 addEventListener('keydown', e => {
-  // Nudge keys allow repeat (so holding moves the piece continuously).
-  // Everything else is press-once.
-  const NUDGE_KEYS = ['KeyI', 'KeyJ', 'KeyK', 'KeyL', 'KeyU', 'KeyO'];
-  if (e.repeat && !NUDGE_KEYS.includes(e.code)) return;
-  if (e.code === 'KeyE') toggleEditMode();
+  // Keys that should auto-repeat when held (nudge + scale +/-).
+  const REPEAT_KEYS = ['KeyI', 'KeyJ', 'KeyK', 'KeyL', 'KeyU', 'KeyO',
+                       'Equal', 'NumpadAdd', 'Minus', 'NumpadSubtract',
+                       'KeyR', 'KeyF', 'KeyV'];
+  if (e.repeat && !REPEAT_KEYS.includes(e.code)) return;
+  // Skip game keys while typing into a focused input (e.g. admin prompt).
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  // Enter opens the admin-unlock prompt (only if not already admin).
+  if (e.code === 'Enter' && !isAdmin) {
+    openAdminPrompt();
+    e.preventDefault();
+    return;
+  }
+  // Ctrl/Cmd+S = save layout (admin-only; swallow browser save dialog).
+  if (e.code === 'KeyS' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    if (isAdmin) {
+      saveLayout();
+    } else {
+      console.warn('[admin] save blocked — type "adminmode" via Enter to unlock');
+      openAdminPrompt();
+    }
+    return;
+  }
+  if (e.code === 'KeyE') {
+    if (!isAdmin) return;
+    toggleEditMode();
+  }
   if (!editState.active) return;
   if (e.code === 'KeyT' || e.code === 'ArrowUp') { editState.texIdx = (editState.texIdx + 1) % TEX_NAMES.length; refreshEditorHud(); }
   if (e.code === 'KeyY' || e.code === 'ArrowDown') { editState.texIdx = (editState.texIdx - 1 + TEX_NAMES.length) % TEX_NAMES.length; refreshEditorHud(); }
   if (e.code === 'BracketRight' || e.code === 'ArrowRight') { editState.pieceIdx = (editState.pieceIdx + 1) % PIECE_PALETTE.length; refreshEditorHud(); }
   if (e.code === 'BracketLeft' || e.code === 'ArrowLeft') { editState.pieceIdx = (editState.pieceIdx - 1 + PIECE_PALETTE.length) % PIECE_PALETTE.length; refreshEditorHud(); }
-  if (e.code === 'KeyR') { editState.rotation = (editState.rotation + 90) % 360; refreshEditorHud(); }
-  if (e.code === 'KeyF') { editState.rotationX = (editState.rotationX + 90) % 360; refreshEditorHud(); }
-  if (e.code === 'KeyV') { editState.rotationZ = (editState.rotationZ + 90) % 360; refreshEditorHud(); }
+  // Rotation: default 90° step, Shift = 15° fine, Alt = 5° finer. Hold to repeat.
+  const rotStep = e.altKey ? 5 : (e.shiftKey ? 15 : 90);
+  if (e.code === 'KeyR') { editState.rotation  = ((editState.rotation  + rotStep) % 360 + 360) % 360; refreshEditorHud(); }
+  if (e.code === 'KeyF') { editState.rotationX = ((editState.rotationX + rotStep) % 360 + 360) % 360; refreshEditorHud(); }
+  if (e.code === 'KeyV') { editState.rotationZ = ((editState.rotationZ + rotStep) % 360 + 360) % 360; refreshEditorHud(); }
   if (e.code === 'KeyN') { editState.freePlace = !editState.freePlace; refreshEditorHud(); }
+  if (e.code === 'KeyZ') {
+    const picked = pickPieceAtCrosshair();
+    if (picked) toggleElevator(picked);
+  }
+  if (e.code === 'KeyB') {
+    editState.lightMode = !editState.lightMode;
+    if (!editState.lightMode) setSelectedLight(null);
+    refreshLightingPanel();
+    refreshEditorHud();
+  }
   if (e.code === 'KeyP') {
     // Set spawn to current camera position + teleport player. Player respawns
     // here on R / fall-out-of-world too. Force a world.step so the teleport
@@ -1921,7 +2743,8 @@ addEventListener('keydown', e => {
     console.log(`[editor] spawn set to (${SPAWN.x.toFixed(1)}, ${SPAWN.y.toFixed(1)}, ${SPAWN.z.toFixed(1)})`);
   }
   // Nudge the last-placed piece by 0.1m on world axes.
-  const NUDGE = 0.1;
+  // Shift = fine nudge (0.01m), Alt = ultra-fine (0.001m), default 0.1m.
+  const NUDGE = e.altKey ? 0.001 : (e.shiftKey ? 0.01 : 0.1);
   if (e.code === 'KeyI') nudgeLastPlaced(0, 0, NUDGE);
   if (e.code === 'KeyK') nudgeLastPlaced(0, 0, -NUDGE);
   if (e.code === 'KeyJ') nudgeLastPlaced(-NUDGE, 0, 0);
@@ -1929,25 +2752,28 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyU') nudgeLastPlaced(0, NUDGE, 0);
   if (e.code === 'KeyO') nudgeLastPlaced(0, -NUDGE, 0);
   if (e.code === 'KeyG') { editState.gridSnap = !editState.gridSnap; refreshEditorHud(); }
-  if (e.code === 'KeyS') saveLayout();
   if (e.code === 'KeyM') {
     editState.menuOpen = !editState.menuOpen;
     pieceMenuEl.classList.toggle('hidden', !editState.menuOpen);
     refreshEditorHud();
   }
   if (e.code === 'Equal' || e.code === 'NumpadAdd') {
-    editState.scaleMod = Math.min(5, Math.round((editState.scaleMod + 0.1) * 10) / 10);
+    editState.scaleMod *= 1.1;
     refreshEditorHud();
   }
   if (e.code === 'Minus' || e.code === 'NumpadSubtract') {
-    editState.scaleMod = Math.max(0.1, Math.round((editState.scaleMod - 0.1) * 10) / 10);
+    editState.scaleMod /= 1.1;
     refreshEditorHud();
   }
+  // Digit keys 1-7 toggle animation presets on the piece under the crosshair.
+  // Re-pressing the same number on the same piece turns it off; pressing a
+  // different number swaps the preset.
   if (e.code.startsWith('Digit')) {
     const n = parseInt(e.code.slice(5), 10);
-    if (n >= 1 && n <= Math.min(9, PIECE_PALETTE.length)) {
-      editState.pieceIdx = n - 1;
-      refreshEditorHud();
+    const ANIM_KEYS = ['lift', 'slide', 'orbit', 'flip', 'spin', 'swing', 'pulse', 'talllift'];
+    if (n >= 1 && n <= ANIM_KEYS.length) {
+      const picked = pickPieceAtCrosshair();
+      if (picked) toggleElevator(picked, ANIM_KEYS[n - 1]);
     }
   }
 });
@@ -1966,12 +2792,15 @@ function loop(now) {
 
   if (editState.active) {
     updateEditorCamera(dt);
+    // In edit mode platforms still move (visual + collider).
+    updateAnimatedPieces(now / 1000);
   } else {
     if (!paused) {
+      // Platforms move FIRST so this-frame's delta is available for carrying.
+      updateAnimatedPieces(now / 1000);
       step(dt);
       expireIdioms();
       checkArchTriggers();
-      checkPortalArchTrigger();
       updateFootsteps(dt);
     }
     updateIdiomOrbits(now);
@@ -1979,6 +2808,7 @@ function loop(now) {
   }
   updateFireflies(now);
   updatePersonalFirefly(now);
+  updateLightAnimation(now / 1000);
   renderer.render(scene, camera);
 
   frames++;
