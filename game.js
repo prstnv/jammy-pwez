@@ -4,8 +4,13 @@ import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
-// Portals removed for now — will be re-added before recommitting per jam contract.
-document.getElementById('username').textContent = 'climber';
+// Jam portal protocol — read incoming player state and async-fetch a random
+// outbound destination from the registry.
+const incoming = Portal.readPortalParams();
+document.getElementById('username').textContent = incoming.username;
+const LOBBY_URL = 'https://callumhyoung.github.io/gamejam/';
+let randomPortalTarget = null;
+Portal.pickPortalTarget().then(t => { randomPortalTarget = t; });
 
 await RAPIER.init();
 
@@ -534,6 +539,7 @@ const dungeonLibGothic = await loadAssetLibrary('assets/environment/Gothic%20Fur
 const dungeonLibAssets = await loadAssetLibrary('assets/environment/More-mod-dungeon/Assets.glb');
 const dungeonLibDracula = await loadAssetLibrary('assets/environment/DraculaAssets/Medieval_Dracula_Assets.glb');
 const dungeonLibDoor = await loadAssetLibrary('assets/environment/More-mod-dungeon/Door.glb');
+const dungeonLibCottage = await loadAssetLibrary('assets/environment/Homes/Cottage.glb');
 const dungeonLib = { children: {
   ...dungeonLibDoor.children,
   ...dungeonLibA.children,
@@ -553,6 +559,7 @@ const dungeonLib = { children: {
   ...dungeonLibAssets.children,
   ...dungeonLibDracula.children,
   ...dungeonLibDoor.children,
+  ...dungeonLibCottage.children,
 } };
 
 // Crop a sub-region of an image into a standalone tileable texture.
@@ -650,6 +657,7 @@ const texRubble = TEX_PALETTE.rubble.tex;
 // proper embedded textures. The original FBX libA is excluded because its
 // materials don't render correctly without the trim-sheet override hack.
 const PIECE_PALETTE = [
+  ...Object.keys(dungeonLibCottage.children),
   ...Object.keys(dungeonLibDoor.children),
   ...Object.keys(dungeonLibB.children),
   ...Object.keys(dungeonLibC.children),
@@ -941,6 +949,7 @@ function placePiece(name, pos, rot, texName, scaleMod, rotX, rotZ) {
   else if (name in dungeonLibAssets.children) pieceScale = 1.0;
   else if (name in dungeonLibDracula.children) pieceScale = 0.5;
   else if (name in dungeonLibDoor.children) pieceScale = 1.0;
+  else if (name in dungeonLibCottage.children) pieceScale = 1.0;
   // Per-piece overrides for outliers (a single Blender artist's mis-scale).
   const PIECE_OVERRIDES = { Cube031: 8 };
   if (PIECE_OVERRIDES[name]) pieceScale *= PIECE_OVERRIDES[name];
@@ -2656,11 +2665,22 @@ function loadLayout(data) {
   console.log(`[layout] loaded ${pieces.length} pieces, ${lights.length} lights`);
 }
 
-// Auto-load on boot from localStorage so reopening the page restores work.
+// Auto-load on boot. Personal localStorage save takes priority (so the
+// editor doesn't overwrite in-progress work). If localStorage is empty —
+// e.g. a visitor arriving via portal — fall back to the shipped level file.
 const _bootSaved = localStorage.getItem(SAVED_LAYOUT_KEY);
 if (_bootSaved) {
   try { loadLayout(JSON.parse(_bootSaved)); }
   catch (err) { console.warn('[layout] failed to auto-load saved layout:', err); }
+} else {
+  try {
+    const res = await fetch('assets/layouts/level.json', { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      loadLayout(data);
+      console.log('[layout] loaded shipped level (no personal save found)');
+    }
+  } catch (err) { console.warn('[layout] shipped level fetch failed:', err); }
 }
 
 // Drag-and-drop a level JSON onto the page to load it (admin-only; replaces current).
@@ -2781,6 +2801,138 @@ addEventListener('keydown', e => {
 // Suppress browser context menu so right-click can be used for delete.
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
+// ---------- Jam exit portals ----------
+// Two portals: a blue one to the jam lobby, and a rainbow swirl one to a
+// random other jam game from the registry. Each is a torus ring with a
+// translucent shader-driven inner disc. Walking through the disc triggers
+// `Portal.sendPlayerThroughPortal` which redirects via URL params.
+function createPortal({ position, kind, color }) {
+  const group = new THREE.Group();
+  group.position.set(position[0], position[1], position[2]);
+
+  const RING_RADIUS = 1.20;
+  const RING_THICK = 0.12;
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(RING_RADIUS, RING_THICK, 14, 40),
+    new THREE.MeshBasicMaterial({
+      color: color || 0xffffff,
+      transparent: true,
+      opacity: 0.85,
+    }),
+  );
+  group.add(ring);
+
+  const baseShader = {
+    transparent: true,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: { time: { value: 0 } },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+  };
+
+  let discMat;
+  if (kind === 'rainbow') {
+    discMat = new THREE.ShaderMaterial({
+      ...baseShader,
+      fragmentShader: `
+        uniform float time;
+        varying vec2 vUv;
+        void main() {
+          vec2 c = vUv - 0.5;
+          float r = length(c) * 2.0;
+          if (r > 1.0) discard;
+          float a = atan(c.y, c.x);
+          float swirl = a / 6.28318 + time * 0.15 - r * 0.7;
+          vec3 col = 0.55 + 0.45 * cos(6.28318 * (swirl + vec3(0.0, 0.33, 0.67)));
+          float bright = 0.6 + 0.4 * sin(time * 1.7 + r * 12.0 + a * 4.0);
+          float alpha = (1.0 - smoothstep(0.85, 1.0, r)) * 0.55;
+          gl_FragColor = vec4(col * bright, alpha);
+        }
+      `,
+    });
+  } else {
+    discMat = new THREE.ShaderMaterial({
+      ...baseShader,
+      uniforms: {
+        ...baseShader.uniforms,
+        baseColor: { value: new THREE.Color(color) },
+      },
+      fragmentShader: `
+        uniform float time;
+        uniform vec3 baseColor;
+        varying vec2 vUv;
+        void main() {
+          vec2 c = vUv - 0.5;
+          float r = length(c) * 2.0;
+          if (r > 1.0) discard;
+          float a = atan(c.y, c.x);
+          // Concentric ripples + slow swirl for a watery portal look.
+          float swirl = 0.5 + 0.5 * sin(r * 14.0 - time * 1.6 + a * 2.0);
+          float alpha = (1.0 - smoothstep(0.85, 1.0, r)) * 0.55;
+          vec3 col = baseColor * (0.65 + 0.45 * swirl);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+    });
+  }
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(RING_RADIUS, 40), discMat);
+  group.add(disc);
+
+  // Optional point light tinted to the portal so it casts colored light around.
+  const tintLight = new THREE.PointLight(color || 0xffffff, 1.2, 6);
+  tintLight.position.set(0, 0, 0);
+  group.add(tintLight);
+
+  scene.add(group);
+  return { group, position: group.position, discMat, ring };
+}
+
+// Y = 1.30 so the full ring sits above the floor (bottom at ~0.10).
+const lobbyPortal  = createPortal({ position: [-1.62, 1.30, -12.08], kind: 'solid',   color: 0x4488ff });
+const randomPortal = createPortal({ position: [-2.30, 1.30,  12.84], kind: 'rainbow', color: 0xffffff });
+
+let _portalRedirecting = false;
+const PORTAL_TRIGGER_RADIUS = 1.10;
+function checkPortalTriggers() {
+  if (_portalRedirecting) return;
+  const p = playerBody.translation();
+  // Lobby portal — always available.
+  {
+    const a = lobbyPortal.position;
+    const dx = p.x - a.x, dy = p.y - a.y, dz = p.z - a.z;
+    if (dx*dx + dz*dz < PORTAL_TRIGGER_RADIUS * PORTAL_TRIGGER_RADIUS && Math.abs(dy) < 1.4) {
+      _portalRedirecting = true;
+      Portal.sendPlayerThroughPortal(LOBBY_URL, {
+        username: incoming.username, color: incoming.color, speed: 8.5,
+      });
+      return;
+    }
+  }
+  // Random portal — only fires once a registry destination is loaded.
+  if (randomPortalTarget) {
+    const a = randomPortal.position;
+    const dx = p.x - a.x, dy = p.y - a.y, dz = p.z - a.z;
+    if (dx*dx + dz*dz < PORTAL_TRIGGER_RADIUS * PORTAL_TRIGGER_RADIUS && Math.abs(dy) < 1.4) {
+      _portalRedirecting = true;
+      Portal.sendPlayerThroughPortal(randomPortalTarget.url, {
+        username: incoming.username, color: incoming.color, speed: 8.5,
+      });
+    }
+  }
+}
+
+function updatePortalShaders(now) {
+  lobbyPortal.discMat.uniforms.time.value = now;
+  randomPortal.discMat.uniforms.time.value = now;
+}
+
 // ---------- Main loop ----------
 const debugEl = document.getElementById('debug');
 let frames = 0, fpsAcc = 0, fps = 0;
@@ -2801,6 +2953,7 @@ function loop(now) {
       step(dt);
       expireIdioms();
       checkArchTriggers();
+      checkPortalTriggers();
       updateFootsteps(dt);
     }
     updateIdiomOrbits(now);
@@ -2809,6 +2962,7 @@ function loop(now) {
   updateFireflies(now);
   updatePersonalFirefly(now);
   updateLightAnimation(now / 1000);
+  updatePortalShaders(now / 1000);
   renderer.render(scene, camera);
 
   frames++;

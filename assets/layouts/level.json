@@ -1,0 +1,2821 @@
+{
+  "pieces": [
+    {
+      "name": "Floor1",
+      "pos": [
+        -7.5,
+        0.01,
+        0.5
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "Floor1",
+      "pos": [
+        -1.5,
+        0.01,
+        0.5
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "Floor2",
+      "pos": [
+        -7.5,
+        -0.02900000000000002,
+        -5.5
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "Floor2",
+      "pos": [
+        -1.5,
+        -0.027000000000000017,
+        6.5
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "Floor1",
+      "pos": [
+        -1.5,
+        0.01,
+        -5.5
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "Altar",
+      "pos": [
+        4.5,
+        0.01,
+        -5.5
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "Altar",
+      "pos": [
+        4.5,
+        0.01,
+        6.5
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "Floor1",
+      "pos": [
+        4.5,
+        0.01,
+        0.5
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "Stairs",
+      "pos": [
+        4.5,
+        0.01,
+        0.5
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "Orb",
+      "pos": [
+        4.5,
+        2.01,
+        -5.5
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "Orb",
+      "pos": [
+        4.5,
+        2.01,
+        6.5
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "Cart_4",
+      "pos": [
+        -17,
+        0.01,
+        15
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "Floor1",
+      "pos": [
+        -1.5,
+        0.01,
+        -11.5
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "Doorway",
+      "pos": [
+        -4.999999999999998,
+        0.01,
+        8.799999999999999
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        0.30000000000000004,
+        0.011000000000000006,
+        9.399999999999999
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "BaseWall",
+      "pos": [
+        -5.1,
+        0.01,
+        12.600000000000007
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        -4.400000000000002,
+        0.01,
+        14.700000000000001
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        0.6,
+        0.01,
+        14.8
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "BaseWall",
+      "pos": [
+        0.2,
+        0.01,
+        13
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "BaseWall",
+      "pos": [
+        0.20000000000000004,
+        0.01,
+        11.399999999999995
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "BaseWall",
+      "pos": [
+        -2.5,
+        0.01,
+        14.9
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "Floor1",
+      "pos": [
+        -2.400000000000002,
+        4.51,
+        12
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "Roof_Cone",
+      "pos": [
+        -2,
+        4.51,
+        12
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 3.138428376721003,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        -4.300000000000001,
+        0.01,
+        -8.299999999999999
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        -3.9999999999999996,
+        0.01,
+        -14.399999999999999
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        1,
+        0.01,
+        -14.399999999999999
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "BaseWall",
+      "pos": [
+        1.0999999999999999,
+        0.01,
+        -10.499999999999998
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "BaseWall",
+      "pos": [
+        1.0999999999999996,
+        0.01,
+        -11.800000000000004
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "BaseWall",
+      "pos": [
+        -1.5,
+        0.01,
+        -14
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "BaseWall",
+      "pos": [
+        -4.199999999999999,
+        0.01,
+        -11.5
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "BaseWall",
+      "pos": [
+        -4.199999999999999,
+        0.01,
+        -9.799999999999997
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "Floor1",
+      "pos": [
+        -1.4999999999999982,
+        4.51,
+        -10.90000000000001
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "Doorway",
+      "pos": [
+        0.8999999999999999,
+        0.01,
+        -7.700000000000001
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "IronGate",
+      "pos": [
+        -2.5,
+        2.51,
+        -7.700000000000001
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 1.5707963267948966,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "IronGate",
+      "pos": [
+        -3.1000000000000014,
+        2.4099999999999993,
+        8.899999999999999
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 1.5707963267948966,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "Roof_Cube",
+      "pos": [
+        -1.5,
+        4.540999999999976,
+        -11
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 2.3579476910000015,
+      "animate": null
+    },
+    {
+      "name": "Wall",
+      "pos": [
+        -8.5,
+        0.01,
+        9
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 2.3579476910000015,
+      "animate": null
+    },
+    {
+      "name": "Wall",
+      "pos": [
+        -8,
+        0.01,
+        7.5
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 2.3579476910000015,
+      "animate": null
+    },
+    {
+      "name": "Wall",
+      "pos": [
+        -8,
+        0.01,
+        6
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 2.3579476910000015,
+      "animate": null
+    },
+    {
+      "name": "Floor1",
+      "pos": [
+        -7.5,
+        0.01,
+        6.5
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "Gravestone_2",
+      "pos": [
+        -8.5,
+        0.01,
+        -10
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "Gravestone_3",
+      "pos": [
+        12.5,
+        0.01,
+        -4.5
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "Cross_Post",
+      "pos": [
+        -10,
+        0.01,
+        -13
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "Gravestone_1",
+      "pos": [
+        14,
+        0.01,
+        -9.5
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "Gravestone_1",
+      "pos": [
+        3.5,
+        0.01,
+        15
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "Gravestone_1",
+      "pos": [
+        7.5,
+        0.01,
+        20.5
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "Gravestone_1",
+      "pos": [
+        14.5,
+        0.01,
+        9.5
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "Gravestone_1",
+      "pos": [
+        12,
+        0.01,
+        5.5
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "Gravestone_1",
+      "pos": [
+        -6.5,
+        0.01,
+        -19
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "Gravestone_1",
+      "pos": [
+        -18.5,
+        0.01,
+        -18
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        -6.3000000000000025,
+        0.01,
+        -8
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        -8.400000000000002,
+        0.01,
+        -8
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        -10.5,
+        0.01,
+        -6.1
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        -10.5,
+        0.01,
+        -2.1
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        7.5,
+        0.01,
+        -3
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        7.5,
+        0.01,
+        -6.5
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        5.5,
+        0.01,
+        -8.5
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        3.099999999999999,
+        0.01,
+        -8.5
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        2.2999999999999994,
+        0.01,
+        9.5
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        5.5,
+        0.01,
+        9.5
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        7.5,
+        0.01,
+        7.5
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        7.5,
+        0.01,
+        4
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        7.5,
+        0.01,
+        0.5
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        -7,
+        0.01,
+        9.5
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        -8.499999999999998,
+        0.01,
+        9.5
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        -10.5,
+        0.01,
+        7.500000000000002
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "wall_trim_base",
+      "pos": [
+        -10.5,
+        0.01,
+        3.4999999999999996
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "tower_small_base",
+      "pos": [
+        3,
+        0.01,
+        -15
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "tower_small_base",
+      "pos": [
+        -6.300000000000001,
+        0.01,
+        15.699999999999996
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.9999999999999998,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        8.300000000000008,
+        0.01,
+        0.2999999999999998
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        8.299999999999999,
+        0.01,
+        -0.7999999999999999
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        9.999999999999998,
+        0.01,
+        0.30000000000000016
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        10,
+        0.01,
+        -0.7999999999999999
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        11.699999999999998,
+        0.01,
+        0.30000000000000016
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        11.7,
+        0.01,
+        -0.7999999999999999
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "Stairs",
+      "pos": [
+        10.499999999999996,
+        6.01,
+        0.5
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.999999999999999,
+      "animate": null
+    },
+    {
+      "name": "Stairs",
+      "pos": [
+        16.399999999999995,
+        12.01,
+        0.5
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.999999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        12.700000000000001,
+        0.009999999999999995,
+        1.0999999999999996
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        14.400000000000002,
+        0.01,
+        1.1
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        12.700000000000001,
+        0.01,
+        -0.10000000000000003
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        14.400000000000002,
+        0.01,
+        -0.10000000000000003
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        16.099999999999994,
+        0.01,
+        1.1
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        16.099999999999994,
+        0.01,
+        0
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        13.500000000000004,
+        6.01,
+        1.1
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        15.000000000000002,
+        6.01,
+        1.1
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        13.400000000000004,
+        6.01,
+        0
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        14.800000000000002,
+        6.01,
+        0
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        16.099999999999987,
+        6.01,
+        -2.7755575615628914e-17
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        16.099999999999987,
+        6.01,
+        1.1
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.330999999999999,
+      "animate": null
+    },
+    {
+      "name": "Door",
+      "pos": [
+        19.299999999999997,
+        18.01,
+        1.6000000000000003
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.3310000000000004,
+      "animate": null
+    },
+    {
+      "name": "BasePillar",
+      "pos": [
+        28.100000000000087,
+        21.399999999999906,
+        0.30000000000000004
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 1.5707963267948966,
+      "texName": "native",
+      "scaleMod": 1.3310000000000004,
+      "animate": null
+    },
+    {
+      "name": "Cube031",
+      "pos": [
+        33.10000000000002,
+        21.5,
+        6.199999999999994
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 3.141592653589793,
+      "rotZ": 1.5707963267948966,
+      "texName": "native",
+      "scaleMod": 5.559917313492239,
+      "animate": null
+    },
+    {
+      "name": "Cylinder023",
+      "pos": [
+        27.1,
+        21.199999999999932,
+        15
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.4641000000000002,
+      "animate": null
+    },
+    {
+      "name": "Cylinder020",
+      "pos": [
+        26.9,
+        18.700000000000017,
+        27
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.4641000000000002,
+      "animate": null
+    },
+    {
+      "name": "Floor1",
+      "pos": [
+        -2.232298426146019,
+        0.01,
+        11.718670495950727
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "BaseWall",
+      "pos": [
+        -5.11581957739153,
+        0.013000610362188636,
+        10.975894282321219
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1,
+      "animate": null
+    },
+    {
+      "name": "pCube44",
+      "pos": [
+        25,
+        0.01,
+        -16
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.3855432894295314,
+      "animate": null
+    },
+    {
+      "name": "pCube11",
+      "pos": [
+        20.6,
+        0.21000000000000002,
+        -16.700000000000003
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.3855432894295314,
+      "animate": null
+    },
+    {
+      "name": "Doll_2",
+      "pos": [
+        25,
+        0.01,
+        -17.5
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 1.4641000000000002,
+      "animate": null
+    },
+    {
+      "name": "pCube44",
+      "pos": [
+        -16.5,
+        0.01,
+        -43
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.4665073802097331,
+      "animate": null
+    },
+    {
+      "name": "pCube44",
+      "pos": [
+        -41,
+        0.01,
+        -23.5
+      ],
+      "rot": 0,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.4665073802097331,
+      "animate": null
+    },
+    {
+      "name": "pCube44",
+      "pos": [
+        0.5,
+        0.01,
+        42.5
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.4665073802097331,
+      "animate": null
+    },
+    {
+      "name": "pCube11",
+      "pos": [
+        -35.8,
+        0.21000000000000002,
+        -24.40000000000002
+      ],
+      "rot": 3.141592653589793,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.4665073802097331,
+      "animate": null
+    },
+    {
+      "name": "pCube11",
+      "pos": [
+        -17.400000000000013,
+        0.21000000000000002,
+        -37.699999999999996
+      ],
+      "rot": 4.71238898038469,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.4665073802097331,
+      "animate": null
+    },
+    {
+      "name": "pCube11",
+      "pos": [
+        1.4000000000000004,
+        0.21000000000000002,
+        37.199999999999996
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.4665073802097331,
+      "animate": null
+    },
+    {
+      "name": "pCube11",
+      "pos": [
+        17.400000000000006,
+        0.21000000000000002,
+        12.7
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.4665073802097331,
+      "animate": null
+    },
+    {
+      "name": "pCube44",
+      "pos": [
+        16.499999999999993,
+        0.01,
+        18.000000000000014
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.4665073802097331,
+      "animate": null
+    },
+    {
+      "name": "Cylinder018",
+      "pos": [
+        19.39999999999999,
+        21,
+        27.10000000000001
+      ],
+      "rot": 1.5707963267948966,
+      "rotX": 0,
+      "rotZ": 0,
+      "texName": "native",
+      "scaleMod": 0.4665073802097331,
+      "animate": {
+        "amp": 25,
+        "period": 15
+      }
+    }
+  ],
+  "lights": [
+    {
+      "type": "point",
+      "pos": [
+        -4.691213858540617,
+        4.414044260039043,
+        14.018030384334235
+      ],
+      "normal": [
+        0.9999999999999473,
+        -3.2490297128061416e-7,
+        -2.5379243772048625e-14
+      ],
+      "color": 16729156,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -0.0843744529001513,
+        4.437263847852625,
+        13.981147282093364
+      ],
+      "normal": [
+        -1.3435883798866044e-7,
+        0,
+        -0.9999999999999911
+      ],
+      "color": 16729156,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -0.6423104681046303,
+        4.437394877099657,
+        14.491214337168383
+      ],
+      "normal": [
+        1.2246467991472573e-16,
+        -3.2490297150265035e-7,
+        -0.9999999999999473
+      ],
+      "color": 16729156,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -4.142709558565908,
+        4.414521661192697,
+        14.588573126027093
+      ],
+      "normal": [
+        0.9999999999999911,
+        -1.3435883821070502e-7,
+        2.2204457509137422e-16
+      ],
+      "color": 16729156,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -0.6295989631693669,
+        4.389522062490201,
+        13.981147275678824
+      ],
+      "normal": [
+        -1.3435883798866044e-7,
+        0,
+        -0.9999999999999911
+      ],
+      "color": 16729156,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        4.519974210010975,
+        2.0956792975711043,
+        6.501671821764935
+      ],
+      "normal": [
+        0,
+        0.999999999999991,
+        1.3435883843274954e-7
+      ],
+      "color": 11167487,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        4.527533967151269,
+        2.09567929287262,
+        -5.463358509653835
+      ],
+      "normal": [
+        0,
+        0.999999999999991,
+        1.3435883843274954e-7
+      ],
+      "color": 11167487,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -4.142709632032969,
+        4.4418757142122685,
+        14.041775746949945
+      ],
+      "normal": [
+        0.9999999999999911,
+        -1.3435883821070502e-7,
+        2.2204457509137422e-16
+      ],
+      "color": 16729156,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -15.757515705922806,
+        2.695089738959404,
+        14.299821933952535
+      ],
+      "normal": [
+        0.9999999999999616,
+        6.714671007084237e-14,
+        -2.774604998954394e-7
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -15.75751576423645,
+        2.7403459677210944,
+        13.725143876334519
+      ],
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -15.75751564502716,
+        2.6757046888608436,
+        16.894576546437445
+      ],
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -15.75751564502716,
+        2.676365024266496,
+        16.319214476785795
+      ],
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -18.242495322227477,
+        2.6662525471253673,
+        13.751427903611045
+      ],
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -18.242495322227477,
+        2.7186414079350136,
+        14.315242779972113
+      ],
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -18.242495322227477,
+        2.680066198178693,
+        16.42466518721968
+      ],
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -18.242495322227477,
+        2.693470937073655,
+        16.807216764276884
+      ],
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -17.228511058369467,
+        2.7342377385463608,
+        17.74727478843818
+      ],
+      "normal": [
+        0,
+        -3.0294627932906256e-7,
+        0.9999999999999541
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -16.72623027772545,
+        2.698530251451979,
+        17.74727466594819
+      ],
+      "normal": [
+        5.549207298419138e-7,
+        -3.0294627932901597e-7,
+        0.9999999999998003
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -3.349988802226321,
+        4.402771893792777,
+        -13.01770122961665
+      ],
+      "normal": [
+        -1.2246467991473426e-16,
+        1.3435883843274957e-7,
+        0.9999999999999911
+      ],
+      "color": 4487167,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -3.8922931845690054,
+        4.4543614628346235,
+        -13.017701222685137
+      ],
+      "normal": [
+        -1.2246467991473426e-16,
+        1.3435883843274957e-7,
+        0.9999999999999911
+      ],
+      "color": 4487167,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -3.1792642889082106,
+        4.437754921523659,
+        -13.689026737998487
+      ],
+      "normal": [
+        1,
+        0,
+        1.224646634605254e-16
+      ],
+      "color": 4487167,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        0.18114689973514633,
+        4.428543380127474,
+        -13.72719495014197
+      ],
+      "normal": [
+        -1,
+        0,
+        -1.224646634605254e-16
+      ],
+      "color": 4487167,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        0.1811468997351461,
+        4.408884752423738,
+        -13.20997598928134
+      ],
+      "normal": [
+        -1,
+        0,
+        -1.224646634605254e-16
+      ],
+      "color": 4487167,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        0.6912142229586016,
+        4.43820969644257,
+        -13.128514400779387
+      ],
+      "normal": [
+        -0.9999999999999474,
+        -3.2490297128061416e-7,
+        -2.5823332922231356e-14
+      ],
+      "color": 4487167,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        4.723032710991092,
+        6.5419289791794775,
+        -14.327198757524394
+      ],
+      "normal": [
+        0.8840454936914511,
+        -5.5715046758545765e-8,
+        0.4674008612356586
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        4.7034693014371305,
+        6.513970855447513,
+        -15.709803839075208
+      ],
+      "normal": [
+        0.8840455658819424,
+        5.161900720588259e-8,
+        -0.4674007246939973
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        25.90964679865759,
+        2.1807651989691945,
+        -18.51446583210911
+      ],
+      "normal": [
+        -0.6214194698809616,
+        0.013670834693670794,
+        0.7833587624656043
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        23.884539095530506,
+        2.1491911448393597,
+        -18.4991006239859
+      ],
+      "normal": [
+        0.4931662166574307,
+        -0.010617591330952605,
+        0.8698703061388664
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        21.76828870167517,
+        2.2479504963810966,
+        -18.464557975852053
+      ],
+      "normal": [
+        -1.2246467991473424e-16,
+        1.3435883843274954e-7,
+        0.999999999999991
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        20.811283387887936,
+        2.1096193798762277,
+        -17.6494247946072
+      ],
+      "normal": [
+        1,
+        0,
+        1.2246466346052542e-16
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        20.81563822334771,
+        2.1772094515515468,
+        -14.232561031236997
+      ],
+      "normal": [
+        1,
+        0,
+        1.2246466346052542e-16
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        21.751528042372577,
+        2.198540321691169,
+        -13.509264757973064
+      ],
+      "normal": [
+        0.6214243221295298,
+        0.013670407365471478,
+        -0.78335492072771
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        23.91601831952653,
+        2.1133714647540223,
+        -13.541276793651257
+      ],
+      "normal": [
+        1.2246467991473424e-16,
+        -1.3435883843274954e-7,
+        -0.999999999999991
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        25.960666122391668,
+        2.052209459259934,
+        -13.51899105260707
+      ],
+      "normal": [
+        -0.4931628602640865,
+        -0.010617976984960623,
+        -0.8698722043041104
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        28.33414395670731,
+        2.214919998293084,
+        -13.541276780007312
+      ],
+      "normal": [
+        1.2246467991473424e-16,
+        -1.3435883843274954e-7,
+        -0.999999999999991
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        20.85077598126959,
+        1.6558797622890546,
+        -16.19867031804025
+      ],
+      "normal": [
+        1,
+        0,
+        1.2246466346052542e-16
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -35.90015431007093,
+        2.5939271283586187,
+        -21.526413397449453
+      ],
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -35.905423659561286,
+        2.5052941362810786,
+        -25.747018666270446
+      ],
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -35.95136850079262,
+        2.3506914018719627,
+        -23.677269199507833
+      ],
+      "normal": [
+        -1,
+        0,
+        -1.2246466346052542e-16
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -40.50505751431222,
+        3.7136328483721393,
+        -23.917423315980287
+      ],
+      "normal": [
+        0,
+        -0.999999999999991,
+        -1.3435883843274952e-7
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -37.09470792420628,
+        2.6482879642667636,
+        -26.50655532531557
+      ],
+      "normal": [
+        0,
+        -1.3435883843274952e-7,
+        0.999999999999991
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -39.817578625966284,
+        2.5894255738453333,
+        -26.506555333224256
+      ],
+      "normal": [
+        0,
+        -1.3435883843274952e-7,
+        0.999999999999991
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -42.399321452363914,
+        2.5661322235716413,
+        -26.506555336353923
+      ],
+      "normal": [
+        0,
+        -1.3435883843274952e-7,
+        0.999999999999991
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -44.9105422941135,
+        2.591161642382455,
+        -26.506555332991
+      ],
+      "normal": [
+        0,
+        -1.3435883843274952e-7,
+        0.999999999999991
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -45.0470751350911,
+        2.819509633877081,
+        -20.48638504996817
+      ],
+      "normal": [
+        0,
+        1.3435883843274952e-7,
+        -0.999999999999991
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -42.26071101087374,
+        2.519360090168758,
+        -20.434331298487947
+      ],
+      "normal": [
+        -0.4897219943372494,
+        -0.010773376470736201,
+        -0.8718120798783227
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -39.72769249506027,
+        2.628918449495026,
+        -20.486385075575782
+      ],
+      "normal": [
+        0,
+        1.3435883843274952e-7,
+        -0.999999999999991
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -37.096170593958924,
+        2.7186437189017996,
+        -20.486385063520398
+      ],
+      "normal": [
+        0,
+        1.3435883843274952e-7,
+        -0.999999999999991
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -13.461819310351208,
+        2.6243929170236084,
+        -39.050149246230774
+      ],
+      "normal": [
+        -0.7833549307176567,
+        0.013670408964813602,
+        -0.6214243095012215
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -14.425368177899815,
+        2.652309086285755,
+        -37.905423070920826
+      ],
+      "normal": [
+        1.3435883843274954e-7,
+        0,
+        -0.999999999999991
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -16.71726165181328,
+        2.30252960240991,
+        -37.97193883411394
+      ],
+      "normal": [
+        1.3435883843274954e-7,
+        0,
+        -0.999999999999991
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -18.7116816042902,
+        2.633452780285751,
+        -37.90542307345426
+      ],
+      "normal": [
+        1.3435883843274954e-7,
+        0,
+        -0.999999999999991
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -19.518885166482086,
+        2.4585647117371034,
+        -38.90459424699594
+      ],
+      "normal": [
+        0.999999999999991,
+        1.34358838210705e-7,
+        2.2204457509137415e-16
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -13.498714560471694,
+        2.71704658580275,
+        -41.53686053033862
+      ],
+      "normal": [
+        -0.999999999999991,
+        -1.34358838210705e-7,
+        -2.2204457509137415e-16
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -13.493444588669806,
+        2.4823329296256325,
+        -44.50767709806535
+      ],
+      "normal": [
+        -0.999999999999991,
+        -1.34358838210705e-7,
+        -2.2204457509137415e-16
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        -13.444355912826527,
+        2.7703541291403857,
+        -46.87542654880177
+      ],
+      "normal": [
+        -0.7833587732908912,
+        0.01367062586935852,
+        -0.6214194608286179
+      ],
+      "color": 16766624,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        16.65025991495596,
+        2.157405140315532,
+        12.971938988292557
+      ],
+      "normal": [
+        1.343588379886604e-7,
+        0,
+        0.999999999999991
+      ],
+      "color": 16755285,
+      "intensity": 2.8,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0.65,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        13.498713811743352,
+        2.633720481378343,
+        13.890537425928727
+      ],
+      "normal": [
+        0.999999999999991,
+        -1.34358838210705e-7,
+        2.2204457509137415e-16
+      ],
+      "color": 16755285,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        13.498714514712649,
+        2.558802891236348,
+        19.122566123492668
+      ],
+      "normal": [
+        0.999999999999991,
+        -1.34358838210705e-7,
+        2.2204457509137415e-16
+      ],
+      "color": 16755285,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        14.145439180608491,
+        2.515528099056977,
+        12.851333878178417
+      ],
+      "normal": [
+        0.48972722640634764,
+        -0.010773490621825657,
+        0.8718091394428987
+      ],
+      "color": 16755285,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        13.453089348086188,
+        2.536609886354535,
+        16.543661728077023
+      ],
+      "normal": [
+        0.8718104960830801,
+        -0.010773487329843207,
+        -0.4897248113891389
+      ],
+      "color": 16755285,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        13.462635908522007,
+        2.688774083926543,
+        21.761624479608294
+      ],
+      "normal": [
+        0.8698722156473851,
+        -0.010617977949637503,
+        -0.49316284023532236
+      ],
+      "color": 16755285,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        18.67430824493755,
+        2.506830576245699,
+        12.866788737170022
+      ],
+      "normal": [
+        0.4931685128602679,
+        -0.010617934898481049,
+        0.8698690001268489
+      ],
+      "color": 16755285,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        19.562246597030718,
+        2.5908329213652483,
+        13.921148705752067
+      ],
+      "normal": [
+        -0.7833532929425089,
+        0.013670521675181166,
+        -0.6214263715624375
+      ],
+      "color": 16755285,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    },
+    {
+      "type": "point",
+      "pos": [
+        19.5136148631636,
+        2.65211411079166,
+        16.657192255718826
+      ],
+      "normal": [
+        -0.999999999999991,
+        1.34358838210705e-7,
+        -2.2204457509137415e-16
+      ],
+      "color": 16755285,
+      "intensity": 1,
+      "distance": 10,
+      "spreadDeg": 30,
+      "flicker": 0,
+      "pulseHz": 0,
+      "pulseDepth": 0
+    }
+  ]
+}
